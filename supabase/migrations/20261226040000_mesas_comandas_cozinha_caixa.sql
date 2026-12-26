@@ -33,7 +33,7 @@ with check (exists (
 create or replace function public.update_tab_item_status(
   p_business_id uuid, p_item_id uuid, p_status text
 ) returns void
-language plpgsql security invoker set search_path = ''
+language plpgsql security definer set search_path = ''
 as $function$
 declare v_role text;
 begin
