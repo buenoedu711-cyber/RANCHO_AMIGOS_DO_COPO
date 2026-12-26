@@ -123,3 +123,8 @@ td{color:#394354;border-bottom-color:#edf0f4}
 .order-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}.order-products button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:#fff;border:1px solid #e4e8ef;border-radius:10px;padding:12px;color:#303847}.order-products button:disabled{opacity:.45}.order-products span{font-size:11px;font-weight:650}.order-products strong{font-size:12px;color:#9b6b1e}
 .order-summary{margin-top:20px;border-top:1px solid #e8ebf1;padding-top:8px}.order-item{display:grid;grid-template-columns:1fr auto;gap:5px;padding:10px 2px;border-bottom:1px solid #edf0f4;color:#465163;font-size:11px}.order-item small{grid-column:1/-1;color:#8a94a2;font-size:9px}.order-total{display:flex;justify-content:space-between;padding:14px 2px;color:#303847;font-size:12px}.order-total strong{color:#9b6b1e;font-size:17px}
 @media(max-width:760px){.invite-form,.order-create{grid-template-columns:1fr}.order-workspace{grid-template-columns:1fr}.order-products{grid-template-columns:repeat(2,minmax(0,1fr))}.team-row{align-items:flex-start}}
+
+/* Login: destaque para a marca oficial do Rancho */
+.login-card .brand-logo{width:184px;height:184px;margin:0 auto 22px;filter:drop-shadow(0 10px 22px rgba(0,0,0,.5))}
+.login-card>.eyebrow,.login-card>h1{text-align:center}
+@media(max-width:480px){.login-card .brand-logo{width:164px;height:164px;margin-bottom:18px}}
