@@ -56,3 +56,52 @@ td{border-bottom-color:#3a3024}
 
 /* Emblema oficial adaptado do Rancho */
 .brand-logo{display:block;width:148px;height:148px;object-fit:contain;margin:0 auto 18px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.42))}.brand-logo.small{width:54px;height:54px;margin:0;flex:0 0 54px}.brand{align-items:center}
+
+
+/* Dashboard claro profissional */
+:root{color-scheme:light;--gold:#b8862f;--gold-soft:#8b6427;--panel:#fff;--line:#e8eaf0;color:#202633;background:#f4f6fa}
+body{background:#f4f6fa;color:#202633}
+.sidebar{background:#fff;border-right:1px solid #e7eaf0;box-shadow:4px 0 18px #17203308}
+.brand{border-bottom-color:#edf0f4}.brand strong{color:#9a6c20}.brand span{color:#737b89}
+.business-chip{background:#f8f5ee;border:1px solid #eee4d0;color:#252a34}
+.business-chip small,.nav-caption,.eyebrow{color:#818a99}
+.nav-item{color:#586273}.nav-item:hover,.nav-item.active{background:#fff6e5;color:#8d621c}.nav-item.active{box-shadow:inset 3px 0 #d6a443}
+.secure{color:#47845a}.main{color:#202633}.topbar{border-bottom-color:#e6e9ef}.topbar h2{color:#202633}
+.date-label{color:#7b8492}.avatar{background:#f4e6c8;color:#8b621f}
+.primary{background:linear-gradient(120deg,#f3cf79,#d99c39);color:#34250d;box-shadow:0 4px 12px #b8872b20}
+.secondary{background:#fff7e8;border:1px solid #ead8b5;color:#855e1c}
+.stat-card,.panel{background:#fff;border:1px solid #e8ebf1;box-shadow:0 5px 18px #26334a08}
+.stat-card>span,.stat-card small{color:#798393}.stat-icon{background:#fff4dc;color:#a8751e}
+.panel-head p,.sale-info small,.stock-row small{color:#828b99}
+.sale-row,.stock-row{border-top-color:#edf0f4}.sale-icon{background:#f4f6fa;color:#a8751e}
+.sale-info b,.stock-row b{color:#303847}.sale-row>strong{color:#303847}
+.empty{color:#8b94a2}.empty-icon{background:#f2f4f7;color:#929baa}
+.searchbox{background:#fff;border-color:#e0e5ed;color:#7d8796}.searchbox input{color:#283141}
+th{background:#f7f8fa;color:#657083;border-bottom-color:#e8ebf1}
+td{color:#394354;border-bottom-color:#edf0f4}
+.table-wrap{border-color:#e8ebf1}
+.status{background:#f5f0e5;color:#98702a}.status.paid{background:#e8f6ec;color:#327849}.status.warning{background:#fff2dc;color:#a66d16}
+.modal{background:#fff;border-color:#e6e9ef;box-shadow:0 20px 70px #17203320}
+.modal label,.login-card label{color:#596476}
+.modal input,.login-card input,.checkout input,.checkout select{background:#fff;border-color:#dfe4ec;color:#263142}
+.login-card{background:#fff;border-color:#e6e9ef;box-shadow:0 18px 55px #17203312}
+.login-card .muted,.setup p:not(.eyebrow){color:#727d8e}
+.login-card h1,.setup h1{color:#202633}
+.tiny{color:#8791a0}
+.setup-note{color:#8c641d;background:#fff8e9;border-color:#f0dfba}
+.loading{color:#956a21}.spinner{border-color:#eadfc9;border-top-color:#b8872b}
+.product-tile{background:#fff;border-color:#e4e8ef;color:#273142;box-shadow:0 3px 12px #17203308}
+.product-tile:hover:not(:disabled){background:#fffaf0;border-color:#d5a54c;box-shadow:0 7px 18px #17203312}
+.product-tile-icon{background:#fff3d9;color:#a8751e}.product-tile strong{color:#9b6b1e}.product-tile small{color:#778293}
+.cash-closed{color:#778293}.cash-closed b{color:#303847}.cash-closed p{color:#8992a0}
+.cash-open-info{color:#327849;background:#eef8f0}
+.cart-item{border-bottom-color:#edf0f4}.cart-item-info b{color:#303847}.cart-item-info small{color:#858e9c}.cart-item>strong{color:#9b6b1e}
+.qty-control button{background:#fff8e9;border-color:#ead9b7;color:#94691f}
+.qty-control .remove{color:#bd6557;border-color:#efd9d5}
+.checkout{border-top-color:#e8ebf1}.checkout label,.total-line{color:#778293}.total-line b{color:#303847}.total-line.grand{border-top-color:#e8ebf1}.total-line.grand span{color:#303847}.total-line.grand strong{color:#9b6b1e}
+.cash-summary{background:#fffaf0;border-color:#f0e3c9;color:#778293}.cash-summary b{color:#303847}.cash-summary strong{color:#9b6b1e}
+.stock-history{border-top-color:#e8ebf1}
+.small-action{background:#fff7e8;border-color:#ead8b5;color:#855e1c}.small-action.danger{background:#fff4f1;border-color:#efd9d5;color:#ad5a4c}
+.alert{background:#fff3ed;border-color:#f1d6ca;color:#a84e3c}.notice{background:#edf8ef;border-color:#d1ead7;color:#327849}
+.icon-btn{background:#f5f6f8;border-color:#e4e7ed;color:#596476}
+@media(max-width:720px){.sidebar{box-shadow:15px 0 45px #17203320}}
