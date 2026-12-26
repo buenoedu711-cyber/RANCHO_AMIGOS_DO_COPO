@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from "react";
-import { ClipboardList, Plus, Send, RefreshCw } from "lucide-react";
+import { ClipboardList, Plus, RefreshCw } from "lucide-react";
 import { supabase } from "../lib/supabase";
 type Product={id:string;name:string;price:number};
 type Tab={id:string;label:string|null;customer_name:string|null;opened_at:string};
