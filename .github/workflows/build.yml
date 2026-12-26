@@ -1,4 +1,5 @@
 name: Build validation
+run-name: Validate current application build
 on:
   push:
     branches: [main]
