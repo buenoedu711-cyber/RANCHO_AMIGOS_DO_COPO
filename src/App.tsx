@@ -7,7 +7,8 @@ import { getCurrentBusiness, isSupabaseConfigured, supabase, type Business } fro
 type Product = { id:string; name:string; price:number; cost_price:number; stock_quantity:number; stock_controlled:boolean; active:boolean; category_id:string|null };
 type Sale = { id:string; total:number; status:string; created_at:string };
 type CashSession = { id:string; opening_amount:number; status:string; opened_at:string };
-type Expense = { id:string; description:string; category:string|null; amount:number; paid_at:string };\ntype StockMovement = { id:string; product_id:string; movement_type:string; quantity:number; note:string|null; created_at:string; created_by:string|null };
+type Expense = { id:string; description:string; category:string|null; amount:number; paid_at:string };
+type StockMovement = { id:string; product_id:string; movement_type:string; quantity:number; note:string|null; created_at:string; created_by:string|null };
 type CartItem = { product:Product; quantity:number };
 type View = "dashboard"|"pdv"|"products"|"stock"|"sales"|"finance"|"team"|"settings";
 const money=(n:number)=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -27,7 +28,8 @@ export default function App(){
  const [showProduct,setShowProduct]=useState(false),[showOpenCash,setShowOpenCash]=useState(false),[showExpense,setShowExpense]=useState(false),[showCloseCash,setShowCloseCash]=useState(false),[showStockModal,setShowStockModal]=useState(false);
  const [productName,setProductName]=useState(""),[productPrice,setProductPrice]=useState(""),[productCost,setProductCost]=useState(""),[productStock,setProductStock]=useState("0");
  const [openingAmount,setOpeningAmount]=useState("0"),[discount,setDiscount]=useState("0"),[paymentMethod,setPaymentMethod]=useState("pix"),[mobileMenu,setMobileMenu]=useState(false);
- const [expenseDescription,setExpenseDescription]=useState(""),[expenseCategory,setExpenseCategory]=useState("Operacional"),[expenseAmount,setExpenseAmount]=useState(""),[expensePayment,setExpensePayment]=useState("pix"),[countedCash,setCountedCash]=useState(""),[expectedCash,setExpectedCash]=useState<number|null>(null);\n const [stockProduct,setStockProduct]=useState<Product|null>(null),[stockQuantity,setStockQuantity]=useState(""),[stockType,setStockType]=useState("entry"),[stockNote,setStockNote]=useState("");
+ const [expenseDescription,setExpenseDescription]=useState(""),[expenseCategory,setExpenseCategory]=useState("Operacional"),[expenseAmount,setExpenseAmount]=useState(""),[expensePayment,setExpensePayment]=useState("pix"),[countedCash,setCountedCash]=useState(""),[expectedCash,setExpectedCash]=useState<number|null>(null);
+ const [stockProduct,setStockProduct]=useState<Product|null>(null),[stockQuantity,setStockQuantity]=useState(""),[stockType,setStockType]=useState("entry"),[stockNote,setStockNote]=useState("");
 
  useEffect(()=>{
   if(!supabase){setLoading(false);return;}
