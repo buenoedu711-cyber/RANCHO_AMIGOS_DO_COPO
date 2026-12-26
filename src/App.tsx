@@ -225,7 +225,7 @@ export default function App(){
   const items=purchaseLines.filter(line=>line.product_id).map(line=>({product_id:line.product_id,quantity:Number(line.quantity),unit_cost:Number(line.unit_cost)}));
   if(!items.length||items.some(item=>!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unit_cost)||item.unit_cost<0)){setError("Confira os produtos, quantidades e custos da compra.");return;}
   setBusy(true);setError("");setNotice("");
-  const {data,error}=await supabase.rpc("register_purchase",{p_business_id:business.id,p_supplier_id:purchaseSupplier||null,p_payment_method:purchasePayment,p_payment_status:purchasePaymentStatus,p_note:purchaseNote.trim()||null,p_items:items});
+  const {error}=await supabase.rpc("register_purchase",{p_business_id:business.id,p_supplier_id:purchaseSupplier||null,p_payment_method:purchasePayment,p_payment_status:purchasePaymentStatus,p_note:purchaseNote.trim()||null,p_items:items});
   if(error)setError(error.message);else{
    const [p,m,h]=await Promise.all([
     supabase.from("products").select("id,name,sku,price,cost_price,stock_quantity,min_stock,stock_controlled,active,category_id").eq("business_id",business.id).eq("active",true).order("name"),
