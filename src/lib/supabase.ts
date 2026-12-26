@@ -16,5 +16,5 @@ export async function getCurrentBusiness(userId: string): Promise<Business | nul
     .eq("user_id", userId).eq("active", true).limit(1).maybeSingle();
   if (error) throw error;
   const business = Array.isArray(data?.businesses) ? data.businesses[0] : data?.businesses;
-  return business ? { id: business.id, name: business.name, role: data.role } : null;
+  return business ? { id: business.id, name: business.name, role: data?.role ?? "owner" } : null;
 }
