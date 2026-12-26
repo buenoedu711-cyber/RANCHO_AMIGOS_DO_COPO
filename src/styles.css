@@ -53,3 +53,6 @@ td{border-bottom-color:#3a3024}
 .login-card{background:linear-gradient(145deg,#292218,#191714);border-color:#574329}
 .avatar{background:linear-gradient(145deg,#6c4b21,#352617);color:#ffe09a}
 @media(max-width:720px){.main{padding-left:13px;padding-right:13px}.welcome{padding-top:23px}.stat-card{border-radius:12px}.panel{border-radius:14px}.sidebar{box-shadow:15px 0 45px #0008}}
+
+/* Emblema oficial adaptado do Rancho */
+.brand-logo{display:block;width:148px;height:148px;object-fit:contain;margin:0 auto 18px;filter:drop-shadow(0 8px 18px rgba(0,0,0,.42))}.brand-logo.small{width:54px;height:54px;margin:0;flex:0 0 54px}.brand{align-items:center}
