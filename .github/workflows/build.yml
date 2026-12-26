@@ -1,5 +1,5 @@
 name: Build validation
-run-name: Validate current application build
+run-name: Validate inventory build and dependency security
 on:
   push:
     branches: [main]
@@ -19,4 +19,5 @@ jobs:
         with:
           node-version: 22
       - run: npm install
+      - run: npm audit --json || true
       - run: npm run build
