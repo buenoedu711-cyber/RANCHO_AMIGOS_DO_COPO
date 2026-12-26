@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
       }
 
       await admin.from("rancho_staff").update({ failed_attempts: 0, locked_until: null }).eq("id", staff.id);
-      const email = `staff-${staff.id}@staff.rancho.invalid`;
+      const email = `staff-${staff.id}@staff.ranchoamigosdocopo.com`;
       const { data: linkData, error: linkError } = await admin.auth.admin.generateLink({ type: "magiclink", email });
       if (linkError) throw linkError;
       const token = linkData?.properties?.hashed_token;
@@ -123,7 +123,7 @@ Deno.serve(async (req: Request) => {
       if (role === "manager" && membership.role !== "owner") return json({ error: "Somente o proprietário pode cadastrar outro gerente." }, 403);
       if (!validPin(pin)) return json({ error: "O PIN precisa ter exatamente 6 números." }, 400);
       const id = crypto.randomUUID();
-      const email = `staff-${id}@staff.rancho.invalid`;
+      const email = `staff-${id}@staff.ranchoamigosdocopo.com`;
       const { data: created, error: createError } = await admin.auth.admin.createUser({
         email, password: randomPassword(), email_confirm: true,
         user_metadata: { rancho_staff: true, staff_name: name, business_id: businessId },
