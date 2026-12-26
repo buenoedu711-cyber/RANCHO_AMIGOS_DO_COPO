@@ -25,6 +25,7 @@ export default function App(){
  const [cash,setCash]=useState<CashSession|null>(null),[cart,setCart]=useState<CartItem[]>([]),[expenses,setExpenses]=useState<Expense[]>([]),[stockMovements,setStockMovements]=useState<StockMovement[]>([]);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[search,setSearch]=useState("");
+ const [authMode,setAuthMode]=useState<"login"|"signup">("login"),[businessName,setBusinessName]=useState("Rancho Amigos do Copo");
  const [showProduct,setShowProduct]=useState(false),[showOpenCash,setShowOpenCash]=useState(false),[showExpense,setShowExpense]=useState(false),[showCloseCash,setShowCloseCash]=useState(false),[showStockModal,setShowStockModal]=useState(false);
  const [productName,setProductName]=useState(""),[productPrice,setProductPrice]=useState(""),[productCost,setProductCost]=useState(""),[productStock,setProductStock]=useState("0");
  const [openingAmount,setOpeningAmount]=useState("0"),[discount,setDiscount]=useState("0"),[paymentMethod,setPaymentMethod]=useState("pix"),[mobileMenu,setMobileMenu]=useState(false);
@@ -89,7 +90,30 @@ export default function App(){
  const finalTotal=Math.max(0,cartTotal-Math.max(0,Number(discount)||0));
  function addToCart(product:Product){setCart(old=>{const found=old.find(i=>i.product.id===product.id);return found?old.map(i=>i.product.id===product.id?{...i,quantity:i.quantity+1}:i):[...old,{product,quantity:1}];});}
  function changeQty(id:string,delta:number){setCart(old=>old.map(i=>i.product.id===id?{...i,quantity:i.quantity+delta}:i).filter(i=>i.quantity>0));}
- async function login(e:FormEvent){e.preventDefault();if(!supabase)return;setBusy(true);setError("");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)setError(error.message);setBusy(false);}
+ async function login(e:FormEvent){
+  e.preventDefault();if(!supabase)return;setBusy(true);setError("");setNotice("");
+  if(authMode==="signup"){
+   const {data,error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}});
+   if(error)setError(error.message);
+   else if(data.session)setNotice("Conta criada com sucesso. Vamos configurar o estabelecimento.");
+   else setNotice("Cadastro iniciado. Confira seu e-mail para confirmar a conta e depois entre no sistema.");
+  }else{
+   const {error}=await supabase.auth.signInWithPassword({email,password});
+   if(error)setError(error.message);
+  }
+  setBusy(false);
+ }
+ async function createBusiness(e:FormEvent){
+  e.preventDefault();if(!supabase||!session?.user)return;setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.rpc("create_business_for_current_user",{business_name:businessName.trim()});
+  if(error)setError(error.message);
+  else{
+   const b=await getCurrentBusiness(session.user.id);
+   setBusiness(b);
+   setNotice("Estabelecimento vinculado com sucesso.");
+  }
+  setBusy(false);
+ }
  async function logout(){await supabase?.auth.signOut();}
  async function addProduct(e:FormEvent){
   e.preventDefault();if(!supabase||!business)return;setBusy(true);setError("");
@@ -175,8 +199,8 @@ export default function App(){
  }
  if(!isSupabaseConfigured)return <div className="setup"><div className="brand-mark"><Beer size={30}/></div><p className="eyebrow">SISTEMA DE GESTÃO</p><h1>Rancho Amigos do Copo</h1><p>O sistema está criado. A conexão com o Supabase precisa ser configurada no ambiente de publicação, sem expor chaves secretas no código.</p><div className="setup-note">Conexão segura pendente · Banco preservado</div></div>;
  if(loading)return <div className="loading"><div className="spinner"/><span>Carregando o Rancho...</span></div>;
- if(!session)return <div className="login-wrap"><form className="login-card" onSubmit={login}><div className="brand-mark"><Beer size={32}/></div><p className="eyebrow">BEM-VINDO DE VOLTA</p><h1>Rancho Amigos<br/>do Copo</h1><p className="muted">Entre para acessar a gestão do estabelecimento.</p><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label>{error&&<p className="error">{error}</p>}<button className="primary full" disabled={busy}>{busy?"Entrando...":"Entrar no sistema"}</button><p className="tiny">Acesso protegido pelo Supabase.</p></form></div>;
- if(!business)return <div className="setup"><div className="brand-mark"><Beer size={30}/></div><p className="eyebrow">CONFIGURAÇÃO</p><h1>Vincular estabelecimento</h1><p>Sua conta entrou, mas não encontramos um estabelecimento ativo vinculado a ela. Nenhum dado será alterado automaticamente.</p>{error&&<p className="error">{error}</p>}<button className="secondary" onClick={logout}>Sair da conta</button></div>;
+ if(!session)return <div className="login-wrap"><form className="login-card" onSubmit={login}><div className="brand-mark"><Beer size={32}/></div><p className="eyebrow">{authMode==="signup"?"NOVO ACESSO":"BEM-VINDO DE VOLTA"}</p><h1>Rancho Amigos<br/>do Copo</h1><p className="muted">{authMode==="signup"?"Crie sua conta para acessar a gestão do estabelecimento.":"Entre para acessar a gestão do estabelecimento."}</p><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required minLength={6} autoComplete={authMode==="signup"?"new-password":"current-password"}/></label>{error&&<p className="error">{error}</p>}{notice&&<p className="notice">{notice}</p>}<button className="primary full" disabled={busy}>{busy?(authMode==="signup"?"Criando conta...":"Entrando..."):(authMode==="signup"?"Criar minha conta":"Entrar no sistema")}</button><button type="button" className="secondary full" onClick={()=>{setAuthMode(authMode==="signup"?"login":"signup");setError("");setNotice("");}}>{authMode==="signup"?"Já tenho uma conta · Entrar":"Não tem conta? Criar conta"}</button><p className="tiny">Acesso protegido pelo Supabase.</p></form></div>;
+ if(!business)return <div className="setup"><div className="brand-mark"><Beer size={30}/></div><p className="eyebrow">CONFIGURAÇÃO INICIAL</p><h1>Cadastre o estabelecimento</h1><p>Sua conta está autenticada. Informe o nome do estabelecimento para vinculá-lo ao seu usuário como proprietário.</p><form className="login-card" onSubmit={createBusiness}><label>Nome do estabelecimento<input value={businessName} onChange={e=>setBusinessName(e.target.value)} required maxLength={100}/></label>{error&&<p className="error">{error}</p>}<button className="primary full" disabled={busy}>{busy?"Vinculando...":"Cadastrar estabelecimento"}</button></form><button className="secondary" onClick={logout}>Sair desta conta</button></div>;
 
  return <div className="app-shell">
   <aside className={mobileMenu?"sidebar open":"sidebar"}><div className="brand"><div className="brand-mark small"><Beer size={22}/></div><div><strong>RANCHO</strong><span>AMIGOS DO COPO</span></div><button className="icon-btn mobile-close" onClick={()=>setMobileMenu(false)}><X/></button></div>
