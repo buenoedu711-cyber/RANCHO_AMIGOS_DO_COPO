@@ -10,6 +10,8 @@ permissions:
   contents: read
 jobs:
   build:
+    env:
+      CI: true
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
