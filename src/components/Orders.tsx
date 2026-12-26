@@ -67,7 +67,7 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
   void load();
   const timer=window.setInterval(()=>void load(),12000);
   return ()=>window.clearInterval(timer);
- },[businessId]);
+ },[businessId,selected]);
 
  async function createTab(e:FormEvent){
   e.preventDefault();if(!supabase)return;
