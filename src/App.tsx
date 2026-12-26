@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
 import { Activity, Archive, ArrowDownLeft, ArrowUpRight, BarChart3, Beer, Boxes, ChevronRight, CircleDollarSign, ClipboardList, CreditCard, LayoutDashboard, LogOut, Menu, Package, Plus, Search, Settings, ShieldCheck, ShoppingCart, Users, Wallet, X, Minus, Trash2, LockKeyhole } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { getCurrentBusiness, isSupabaseConfigured, supabase, type Business } from "./lib/supabase";
@@ -62,15 +63,15 @@ export default function App(){
  const finalTotal=Math.max(0,cartTotal-Math.max(0,Number(discount)||0));
  function addToCart(product:Product){setCart(old=>{const found=old.find(i=>i.product.id===product.id);return found?old.map(i=>i.product.id===product.id?{...i,quantity:i.quantity+1}:i):[...old,{product,quantity:1}];});}
  function changeQty(id:string,delta:number){setCart(old=>old.map(i=>i.product.id===id?{...i,quantity:i.quantity+delta}:i).filter(i=>i.quantity>0));}
- async function login(e:React.FormEvent){e.preventDefault();if(!supabase)return;setBusy(true);setError("");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)setError(error.message);setBusy(false);}
+ async function login(e:FormEvent){e.preventDefault();if(!supabase)return;setBusy(true);setError("");const {error}=await supabase.auth.signInWithPassword({email,password});if(error)setError(error.message);setBusy(false);}
  async function logout(){await supabase?.auth.signOut();}
- async function addProduct(e:React.FormEvent){
+ async function addProduct(e:FormEvent){
   e.preventDefault();if(!supabase||!business)return;setBusy(true);setError("");
   const {data,error}=await supabase.from("products").insert({business_id:business.id,name:productName.trim(),price:Number(productPrice),cost_price:Number(productCost||0),stock_quantity:Number(productStock||0),stock_controlled:true,active:true}).select("id,name,price,cost_price,stock_quantity,stock_controlled,active,category_id").single();
   if(error)setError(error.message);else if(data)setProducts(old=>[...old,data as Product].sort((a,b)=>a.name.localeCompare(b.name)));
   setBusy(false);if(!error){setShowProduct(false);setProductName("");setProductPrice("");setProductCost("");setProductStock("0");setNotice("Produto cadastrado.");}
  }
- async function openCash(e:React.FormEvent){
+ async function openCash(e:FormEvent){
   e.preventDefault();if(!supabase||!business||!session?.user)return;setBusy(true);setError("");
   const {data,error}=await supabase.from("cash_sessions").insert({business_id:business.id,opening_amount:Number(openingAmount),opened_by:session.user.id,status:"open"}).select("id,opening_amount,status,opened_at").single();
   if(error)setError(error.message);else{setCash(data as CashSession);setShowOpenCash(false);setNotice("Caixa aberto com sucesso.");}
@@ -124,4 +125,4 @@ export default function App(){
 }
 function Stat({icon:Icon,label,value,note}:{icon:typeof CircleDollarSign;label:string;value:string;note:string}){return <div className="stat-card"><div className="stat-icon"><Icon size={19}/></div><span>{label}</span><strong>{value}</strong><small>{note}</small></div>}
 function Empty({text}:{text:string}){return <div className="empty"><div className="empty-icon"><Activity size={20}/></div><p>{text}</p></div>}
-function DataTable({headers,children}:{headers:string[];children:React.ReactNode}){return <div className="table-wrap"><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>}
+function DataTable({headers,children}:{headers:string[];children:ReactNode}){return <div className="table-wrap"><table><thead><tr>{headers.map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{children}</tbody></table></div>}
