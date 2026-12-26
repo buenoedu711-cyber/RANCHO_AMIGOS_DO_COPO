@@ -1,5 +1,5 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
-import { Check, ChefHat, ClipboardList, Clock3, Plus, RefreshCw, ShoppingBag, Table2, Wallet, X } from "lucide-react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { Bell, Check, ChefHat, ClipboardList, Clock3, Plus, RefreshCw, ShoppingBag, Table2, Volume2, VolumeX, Wallet, X } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 type Product={id:string;name:string;price:number};
@@ -29,6 +29,8 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
  const [received,setReceived]=useState("");
  const [clock,setClock]=useState(Date.now());
  const [recentNewIds,setRecentNewIds]=useState<string[]>([]);
+ const [soundEnabled,setSoundEnabled]=useState(false);
+ const audioContextRef=useRef<AudioContext|null>(null);
 
  const kitchenOnly=role==="kitchen";
  const canManage=role==="owner"||role==="manager";
@@ -71,6 +73,24 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
   return ()=>window.clearInterval(timer);
  },[businessId,selected]);
 
+ function playKitchenAlert(){
+  const context=audioContextRef.current;
+  if(!context||context.state!=="running")return;
+  const start=context.currentTime;
+  [880,660].forEach((frequency,index)=>{
+   const oscillator=context.createOscillator();const gain=context.createGain();const at=start+index*0.18;
+   oscillator.type="sine";oscillator.frequency.value=frequency;
+   gain.gain.setValueAtTime(0.0001,at);gain.gain.exponentialRampToValueAtTime(0.14,at+0.02);gain.gain.exponentialRampToValueAtTime(0.0001,at+0.15);
+   oscillator.connect(gain);gain.connect(context.destination);oscillator.start(at);oscillator.stop(at+0.16);
+  });
+ }
+ async function toggleKitchenSound(){
+  if(soundEnabled){setSoundEnabled(false);return;}
+  const AudioContextCtor=window.AudioContext;
+  if(!AudioContextCtor){setError("Este navegador não oferece suporte ao alerta sonoro.");return;}
+  const context=audioContextRef.current||new AudioContextCtor();audioContextRef.current=context;
+  await context.resume();setSoundEnabled(true);playKitchenAlert();
+ }
  useEffect(()=>{
   if(!supabase)return;
   const channel=supabase.channel(`kitchen-live-${businessId}`)
@@ -79,11 +99,12 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
     if(payload.eventType==="INSERT"){
      const row=payload.new as {id?:string};
      if(row.id){setRecentNewIds(old=>[...old,row.id!]);window.setTimeout(()=>setRecentNewIds(old=>old.filter(id=>id!==row.id)),45000);}
+     if(soundEnabled)playKitchenAlert();
     }
     void load();
    }).subscribe();
   return ()=>{void supabase!.removeChannel(channel);};
- },[businessId]);
+ },[businessId,soundEnabled]);
 
  useEffect(()=>{
   const timer=window.setInterval(()=>setClock(Date.now()),30000);
@@ -160,6 +181,7 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
  const waitingCount=kitchenItems.filter(i=>i.status==="pending").length;
  const preparingCount=kitchenItems.filter(i=>i.status==="preparing").length;
  const readyCount=kitchenItems.filter(i=>i.status==="ready").length;
+ const waiterReadyItems=items.filter(i=>i.status==="ready");
  const waitMinutes=(createdAt:string)=>Math.max(0,Math.floor((clock-new Date(createdAt).getTime())/60000));
  const startNew=(tableId:string|null)=>{
   setDraftTable(tableId);setCustomer("");setNotice("");
@@ -167,7 +189,7 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
   setSelected("");setNotice("Preencha o nome do cliente, se desejar, e abra a comanda.");
  };
  return <section className="panel page-panel order-page">
-  <div className="panel-head order-main-heading"><div><h3>{kitchenOnly?"Painel da cozinha":"Mesas e comandas"}</h3><p>{kitchenOnly?"Acompanhe os pedidos e atualize o preparo em tempo real.":"Atendimento integrado: garçom, cozinha e caixa."}</p></div><button className="small-action" type="button" onClick={()=>void load()}><RefreshCw size={14}/> Atualizar</button></div>
+  <div className="panel-head order-main-heading"><div><h3>{kitchenOnly?"Painel da cozinha":"Mesas e comandas"}</h3><p>{kitchenOnly?"Acompanhe os pedidos e atualize o preparo em tempo real.":"Atendimento integrado: garçom, cozinha e caixa."}</p></div>{kitchenOnly&&<button className="small-action" type="button" onClick={()=>void toggleKitchenSound()}>{soundEnabled?<Volume2 size={14}/>:<VolumeX size={14}/>} {soundEnabled?"Som ligado":"Ativar som"}</button>}<button className="small-action" type="button" onClick={()=>void load()}><RefreshCw size={14}/> Atualizar</button></div>
   {error&&<p className="error">{error}</p>}{notice&&<p className="notice">{notice}</p>}
   {!kitchenOnly&&<div className="tables-section">
    <div className="team-list-head"><b><Table2 size={17}/> Salão</b><span>{occupiedIds.size} ocupadas · {tables.length-occupiedIds.size} livres</span></div>
@@ -187,9 +209,10 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
      {role!=="kitchen"&&<><div className="team-list-head order-products-heading"><b>Adicionar produtos</b><span>{products.length} disponíveis</span></div><div className="order-products">{products.map(product=><button type="button" key={product.id} disabled={busy} onClick={()=>void addProduct(product)}><span>{product.name}</span><strong>{money(Number(product.price))}</strong><Plus size={14}/></button>)}</div></>}
     </>}
     {kitchenOnly&&<><div className="team-list-head"><b><ChefHat size={17}/> Fila de preparo</b><span>{kitchenItems.length} itens ativos</span></div><div className="kitchen-summary"><div className="kitchen-summary-card pending"><small>Aguardando</small><b>{waitingCount}</b></div><div className="kitchen-summary-card preparing"><small>Preparando</small><b>{preparingCount}</b></div><div className="kitchen-summary-card ready"><small>Prontos</small><b>{readyCount}</b></div></div></>}
-    {kitchenOnly?(kitchenItems.length===0?<div className="empty"><ChefHat size={22}/><p>Nenhum pedido aguardando preparo.</p></div>:<div className="kitchen-ticket-list">{kitchenItems.map(item=>{const tab=tabs.find(t=>t.id===item.tab_id);const minutes=waitMinutes(item.created_at);const delayClass=minutes>=15?"late":minutes>=8?"warning":"normal";return <article className={"kitchen-ticket "+delayClass+(recentNewIds.includes(item.id)?" new-order":"")} key={item.id}><div className="kitchen-ticket-top"><b>{tab?.label||"Balcão"}</b><small><Clock3 size={13}/> {new Date(item.created_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small></div><div className="kitchen-wait-line"><span className={"kitchen-wait "+delayClass}><Clock3 size={13}/> {minutes===0?"Agora":minutes+" min aguardando"}</span>{recentNewIds.includes(item.id)&&<span className="kitchen-new-badge">NOVO PEDIDO</span>}</div><h4>{item.quantity}× {item.product_name}</h4>{item.notes&&<p>{item.notes}</p>}<span className={"order-status "+item.status}>{statusText[item.status]||item.status}</span><div className="kitchen-actions">{item.status==="pending"&&<button type="button" className="primary" disabled={busy} onClick={()=>void updateStatus(item,"preparing")}>Iniciar preparo</button>}{item.status==="preparing"&&<button type="button" className="primary" disabled={busy} onClick={()=>void updateStatus(item,"ready")}><Check size={15}/> Marcar pronto</button>}{item.status==="ready"&&<button type="button" className="secondary" disabled={busy} onClick={()=>void updateStatus(item,"delivered")}>Entregue ao garçom</button>}</div></article>;})}</div>):selectedTab?<div className="order-summary"><div className="team-list-head"><b>Itens da comanda</b><span>{selectedItems.length} lançamentos</span></div>{selectedItems.length===0?<p className="muted">Ainda não há produtos nesta comanda.</p>:selectedItems.map(item=><div className="order-item" key={item.id}><span>{item.quantity}× {item.product_name}</span><b>{money(Number(item.quantity)*Number(item.unit_price))}</b><small className={"order-status "+item.status}>{statusText[item.status]||item.status}</small>{role==="waiter"&&item.status==="ready"&&<button className="small-action" type="button" onClick={()=>void updateStatus(item,"served")}>Confirmar entrega</button>}</div>)}<div className="order-total"><span>Total parcial</span><strong>{money(total)}</strong></div>{canClose&&<div className="order-checkout-row"><span>{cash?"Caixa aberto":"Caixa fechado"}</span><button className="primary" type="button" disabled={busy||!selectedItems.length||!cash} onClick={()=>setShowCheckout(true)}><Wallet size={16}/> Fechar conta</button></div>}</div>:<div className="empty"><ClipboardList size={22}/><p>Selecione uma mesa ou comanda para começar.</p></div>}
+    {kitchenOnly?(kitchenItems.length===0?<div className="empty"><ChefHat size={22}/><p>Nenhum pedido aguardando preparo.</p></div>:<div className="kitchen-ticket-list">{kitchenItems.map(item=>{const tab=tabs.find(t=>t.id===item.tab_id);const minutes=waitMinutes(item.created_at);const delayClass=minutes>=15?"late":minutes>=8?"warning":"normal";return <article className={"kitchen-ticket "+delayClass+(recentNewIds.includes(item.id)?" new-order":"")} key={item.id}><div className="kitchen-ticket-top"><b>{tab?.label||"Balcão"}</b><small><Clock3 size={13}/> {new Date(item.created_at).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})}</small></div><div className="kitchen-wait-line"><span className={"kitchen-wait "+delayClass}><Clock3 size={13}/> {minutes===0?"Agora":minutes+" min aguardando"}</span>{recentNewIds.includes(item.id)&&<span className="kitchen-new-badge">NOVO PEDIDO</span>}</div><h4>{item.quantity}× {item.product_name}</h4>{item.notes&&<p>{item.notes}</p>}<span className={"order-status "+item.status}>{statusText[item.status]||item.status}</span><div className="kitchen-actions">{item.status==="pending"&&<button type="button" className="primary" disabled={busy} onClick={()=>void updateStatus(item,"preparing")}>Iniciar preparo</button>}{item.status==="preparing"&&<button type="button" className="primary" disabled={busy} onClick={()=>void updateStatus(item,"ready")}><Check size={15}/> Marcar pronto</button>}{item.status==="ready"&&<span className="muted">Aguardando retirada do garçom</span>}</div></article>;})}</div>):selectedTab?<div className="order-summary"><div className="team-list-head"><b>Itens da comanda</b><span>{selectedItems.length} lançamentos</span></div>{selectedItems.length===0?<p className="muted">Ainda não há produtos nesta comanda.</p>:selectedItems.map(item=><div className="order-item" key={item.id}><span>{item.quantity}× {item.product_name}</span><b>{money(Number(item.quantity)*Number(item.unit_price))}</b><small className={"order-status "+item.status}>{statusText[item.status]||item.status}</small></div>)}<div className="order-total"><span>Total parcial</span><strong>{money(total)}</strong></div>{canClose&&<div className="order-checkout-row"><span>{cash?"Caixa aberto":"Caixa fechado"}</span><button className="primary" type="button" disabled={busy||!selectedItems.length||!cash} onClick={()=>setShowCheckout(true)}><Wallet size={16}/> Fechar conta</button></div>}</div>:<div className="empty"><ClipboardList size={22}/><p>Selecione uma mesa ou comanda para começar.</p></div>}
    </div>
   </div>
+  {role==="waiter"&&waiterReadyItems.length>0&&<div className="order-summary waiter-ready-panel"><div className="team-list-head"><b><Bell size={17}/> Prontos para retirar</b><span>{waiterReadyItems.length} itens</span></div>{waiterReadyItems.map(item=><div className="order-item" key={item.id}><span>{item.quantity}× {item.product_name} · {tabs.find(tab=>tab.id===item.tab_id)?.label||"Balcão"}</span><button className="small-action" type="button" disabled={busy} onClick={()=>void updateStatus(item,"delivered")}>Confirmar entrega</button></div>)}</div>}
   {showCheckout&&selectedTab&&<div className="modal-backdrop" onClick={()=>setShowCheckout(false)}><form className="modal order-checkout-modal" onClick={e=>e.stopPropagation()} onSubmit={checkout}><div className="panel-head"><div><h3>Fechar comanda</h3><p>{selectedTab.label||"Balcão"} · {selectedItems.length} itens</p></div><button type="button" className="icon-btn" onClick={()=>setShowCheckout(false)}><X/></button></div><div className="order-checkout-total"><span>Subtotal</span><b>{money(total)}</b></div><label>Desconto (R$)<input type="number" min="0" max={total} step="0.01" value={discount} onChange={e=>setDiscount(e.target.value)}/></label><label>Forma de pagamento<select value={payment} onChange={e=>setPayment(e.target.value)}><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="credit">Crédito</option><option value="debit">Débito</option><option value="other">Outro</option></select></label>{payment==="cash"&&<><label>Valor recebido<input type="number" min={finalTotal} step="0.01" value={received} onChange={e=>setReceived(e.target.value)} required/></label><div className="order-change"><span>Troco</span><b>{money(Math.max(0,Number(received)-finalTotal))}</b></div></>}<div className="order-checkout-total final"><span>Total a pagar</span><b>{money(finalTotal)}</b></div><button className="primary full" disabled={busy||!cash}>{busy?"Fechando...":"Confirmar pagamento"}</button></form></div>}
  </section>;
 }
