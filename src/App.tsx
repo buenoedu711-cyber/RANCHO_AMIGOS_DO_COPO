@@ -7,6 +7,7 @@ import { getCurrentBusiness, isSupabaseConfigured, supabase, type Business } fro
 type Product = { id:string; name:string; price:number; cost_price:number; stock_quantity:number; stock_controlled:boolean; active:boolean; category_id:string|null };
 type Sale = { id:string; total:number; status:string; created_at:string };
 type CashSession = { id:string; opening_amount:number; status:string; opened_at:string };
+type Expense = { id:string; description:string; category:string|null; amount:number; paid_at:string };
 type CartItem = { product:Product; quantity:number };
 type View = "dashboard"|"pdv"|"products"|"stock"|"sales"|"finance"|"team"|"settings";
 const money=(n:number)=>Number(n||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
@@ -20,12 +21,13 @@ const nav:{id:View;label:string;icon:typeof LayoutDashboard}[]=[
 export default function App(){
  const [session,setSession]=useState<Session|null>(null),[business,setBusiness]=useState<Business|null>(null);
  const [view,setView]=useState<View>("dashboard"),[products,setProducts]=useState<Product[]>([]),[sales,setSales]=useState<Sale[]>([]);
- const [cash,setCash]=useState<CashSession|null>(null),[cart,setCart]=useState<CartItem[]>([]);
+ const [cash,setCash]=useState<CashSession|null>(null),[cart,setCart]=useState<CartItem[]>([]),[expenses,setExpenses]=useState<Expense[]>([]);
  const [loading,setLoading]=useState(true),[busy,setBusy]=useState(false),[error,setError]=useState(""),[notice,setNotice]=useState("");
  const [email,setEmail]=useState(""),[password,setPassword]=useState(""),[search,setSearch]=useState("");
- const [showProduct,setShowProduct]=useState(false),[showOpenCash,setShowOpenCash]=useState(false);
+ const [showProduct,setShowProduct]=useState(false),[showOpenCash,setShowOpenCash]=useState(false),[showExpense,setShowExpense]=useState(false),[showCloseCash,setShowCloseCash]=useState(false);
  const [productName,setProductName]=useState(""),[productPrice,setProductPrice]=useState(""),[productCost,setProductCost]=useState(""),[productStock,setProductStock]=useState("0");
  const [openingAmount,setOpeningAmount]=useState("0"),[discount,setDiscount]=useState("0"),[paymentMethod,setPaymentMethod]=useState("pix"),[mobileMenu,setMobileMenu]=useState(false);
+ const [expenseDescription,setExpenseDescription]=useState(""),[expenseCategory,setExpenseCategory]=useState("Operacional"),[expenseAmount,setExpenseAmount]=useState(""),[expensePayment,setExpensePayment]=useState("pix"),[countedCash,setCountedCash]=useState(""),[expectedCash,setExpectedCash]=useState<number|null>(null);
 
  useEffect(()=>{
   if(!supabase){setLoading(false);return;}
@@ -54,9 +56,21 @@ export default function App(){
   }
   load();return()=>{active=false;};
  },[session]);
+ useEffect(()=>{
+  let active=true;
+  async function loadExpenses(){
+   if(!supabase||!business){setExpenses([]);return;}
+   const {data,error}=await supabase.from("expenses").select("id,description,category,amount,paid_at").eq("business_id",business.id).order("paid_at",{ascending:false}).limit(100);
+   if(!active)return;
+   if(error)setError(error.message);else setExpenses((data||[]) as Expense[]);
+  }
+  loadExpenses();return()=>{active=false;};
+ },[business]);
 
  const todaySales=useMemo(()=>sales.filter(s=>new Date(s.created_at).toDateString()===new Date().toDateString()&&s.status==="paid"),[sales]);
  const totalToday=todaySales.reduce((a,s)=>a+Number(s.total),0);
+ const todayExpenses=expenses.filter(e=>new Date(e.paid_at).toDateString()===new Date().toDateString());
+ const totalExpensesToday=todayExpenses.reduce((a,e)=>a+Number(e.amount),0);
  const lowStock=products.filter(p=>p.stock_controlled&&Number(p.stock_quantity)<=5);
  const filtered=products.filter(p=>p.name.toLowerCase().includes(search.toLowerCase()));
  const cartTotal=cart.reduce((sum,item)=>sum+Number(item.product.price)*item.quantity,0);
@@ -92,6 +106,45 @@ export default function App(){
   }
   setBusy(false);
  }
+
+ async function registerExpense(e:FormEvent){
+  e.preventDefault();if(!supabase||!business)return;setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.rpc("register_expense",{p_business_id:business.id,p_description:expenseDescription.trim(),p_category:expenseCategory,p_amount:Number(expenseAmount),p_payment_method:expensePayment,p_cash_session_id:expensePayment==="cash"?cash?.id:null});
+  if(error)setError(error.message);else{
+   const {data, error:loadError}=await supabase.from("expenses").select("id,description,category,amount,paid_at").eq("business_id",business.id).order("paid_at",{ascending:false}).limit(100);
+   if(loadError)setError(loadError.message);else setExpenses((data||[]) as Expense[]);
+   setShowExpense(false);setExpenseDescription("");setExpenseAmount("");setNotice("Despesa registrada com sucesso.");
+  }
+  setBusy(false);
+ }
+ async function calculateExpectedCash(){
+  if(!supabase||!business||!cash)return null;
+  const {data:saleRows,error:saleError}=await supabase.from("sales").select("id").eq("business_id",business.id).eq("status","paid").gte("created_at",cash.opened_at);
+  if(saleError){setError(saleError.message);return null;}
+  const ids=(saleRows||[]).map(row=>row.id);
+  let cashPayments=0;
+  if(ids.length){
+   const {data:paymentRows,error:paymentError}=await supabase.from("payments").select("amount,method").in("sale_id",ids);
+   if(paymentError){setError(paymentError.message);return null;}
+   cashPayments=(paymentRows||[]).filter(p=>p.method==="cash").reduce((sum,p)=>sum+Number(p.amount),0);
+  }
+  const {data:movements,error:movementError}=await supabase.from("cash_movements").select("type,amount").eq("business_id",business.id).eq("cash_session_id",cash.id);
+  if(movementError){setError(movementError.message);return null;}
+  const otherMovements=(movements||[]).reduce((sum,m)=>{
+   if(m.type==="supply")return sum+Number(m.amount);
+   if(m.type==="withdrawal"||m.type==="expense")return sum-Number(m.amount);
+   return sum;
+  },0);
+  const expected=Number(cash.opening_amount)+cashPayments+otherMovements;
+  setExpectedCash(expected);return expected;
+ }
+ async function closeCash(e:FormEvent){
+  e.preventDefault();if(!supabase||!business||!cash||!session?.user)return;
+  setBusy(true);setError("");
+  const {error}=await supabase.from("cash_sessions").update({closing_amount:Number(countedCash),status:"closed",closed_by:session.user.id,closed_at:new Date().toISOString()}).eq("id",cash.id).eq("business_id",business.id).eq("status","open");
+  if(error)setError(error.message);else{setCash(null);setShowCloseCash(false);setCountedCash("");setExpectedCash(null);setNotice("Caixa fechado e valor contado registrado.");}
+  setBusy(false);
+ }
  if(!isSupabaseConfigured)return <div className="setup"><div className="brand-mark"><Beer size={30}/></div><p className="eyebrow">SISTEMA DE GESTÃO</p><h1>Rancho Amigos do Copo</h1><p>O sistema está criado. A conexão com o Supabase precisa ser configurada no ambiente de publicação, sem expor chaves secretas no código.</p><div className="setup-note">Conexão segura pendente · Banco preservado</div></div>;
  if(loading)return <div className="loading"><div className="spinner"/><span>Carregando o Rancho...</span></div>;
  if(!session)return <div className="login-wrap"><form className="login-card" onSubmit={login}><div className="brand-mark"><Beer size={32}/></div><p className="eyebrow">BEM-VINDO DE VOLTA</p><h1>Rancho Amigos<br/>do Copo</h1><p className="muted">Entre para acessar a gestão do estabelecimento.</p><label>E-mail<input type="email" value={email} onChange={e=>setEmail(e.target.value)} required autoComplete="email"/></label><label>Senha<input type="password" value={password} onChange={e=>setPassword(e.target.value)} required autoComplete="current-password"/></label>{error&&<p className="error">{error}</p>}<button className="primary full" disabled={busy}>{busy?"Entrando...":"Entrar no sistema"}</button><p className="tiny">Acesso protegido pelo Supabase.</p></form></div>;
@@ -115,11 +168,13 @@ export default function App(){
    {view==="products"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Produtos</h3><p>Catálogo conectado ao banco de dados</p></div><button className="primary" onClick={()=>setShowProduct(true)}><Plus size={17}/> Novo produto</button></div><div className="searchbox"><Search size={17}/><input placeholder="Buscar produto..." value={search} onChange={e=>setSearch(e.target.value)}/></div>{filtered.length===0?<Empty text="Nenhum produto encontrado."/>:<DataTable headers={["Produto","Preço","Custo","Estoque","Status"]}>{filtered.map(p=><tr key={p.id}><td><b>{p.name}</b></td><td>{money(Number(p.price))}</td><td>{money(Number(p.cost_price))}</td><td>{p.stock_controlled?p.stock_quantity:"Não controlado"}</td><td><span className="status paid">Ativo</span></td></tr>)}</DataTable>}</section>}
    {view==="stock"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Controle de estoque</h3><p>Posição atual baseada nos produtos cadastrados</p></div></div>{products.length===0?<Empty text="Cadastre produtos para acompanhar o estoque."/>:<DataTable headers={["Produto","Quantidade","Controle","Situação"]}>{products.map(p=><tr key={p.id}><td>{p.name}</td><td>{p.stock_quantity}</td><td>{p.stock_controlled?"Ativo":"Desativado"}</td><td>{p.stock_controlled&&p.stock_quantity<=5?<span className="status warning">Estoque baixo</span>:<span className="status paid">Normal</span>}</td></tr>)}</DataTable>}</section>}
    {view==="sales"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Histórico de vendas</h3><p>Últimas 100 vendas reais</p></div></div>{sales.length===0?<Empty text="Ainda não existem vendas."/>:<DataTable headers={["Identificação","Data","Total","Status"]}>{sales.map(s=><tr key={s.id}><td>#{s.id.slice(0,8).toUpperCase()}</td><td>{new Date(s.created_at).toLocaleString("pt-BR")}</td><td>{money(Number(s.total))}</td><td>{s.status}</td></tr>)}</DataTable>}</section>}
-   {view==="finance"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Financeiro</h3><p>Resumo baseado nas vendas pagas reais.</p></div><Wallet/></div><div className="stats compact"><Stat icon={ArrowUpRight} label="Vendas pagas hoje" value={money(totalToday)} note="Dados do banco"/><Stat icon={ArrowDownLeft} label="Despesas" value="—" note="Consulta financeira pendente"/></div><Empty text="O registro de despesas e o fechamento do caixa serão conectados após a validação do fluxo de caixa."/></section>}
+   {view==="finance"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Financeiro</h3><p>Resumo baseado nas vendas pagas reais.</p></div><Wallet/></div><div className="stats compact"><Stat icon={ArrowUpRight} label="Vendas pagas hoje" value={money(totalToday)} note={todaySales.length+" vendas reais"}/><Stat icon={ArrowDownLeft} label="Despesas hoje" value={money(totalExpensesToday)} note={todayExpenses.length+" lançamentos reais"}/></div><div className="finance-actions"><button className="primary" onClick={()=>setShowExpense(true)}><Plus size={16}/> Registrar despesa</button>{cash?<button className="secondary" onClick={async()=>{const amount=await calculateExpectedCash();if(amount!==null){setCountedCash(amount.toFixed(2));setShowCloseCash(true);}}}>Fechar caixa</button>:<button className="secondary" onClick={()=>setShowOpenCash(true)}>Abrir caixa</button>}</div>{cash&&<div className="cash-summary"><b>Caixa em andamento</b><span>Aberto desde {new Date(cash.opened_at).toLocaleString("pt-BR")}</span>{expectedCash!==null&&<strong>Valor esperado: {money(expectedCash)}</strong>}</div>}{expenses.length===0?<Empty text="Nenhuma despesa registrada."/>:<DataTable headers={["Descrição","Categoria","Data","Valor"]}>{expenses.slice(0,30).map(e=><tr key={e.id}><td>{e.description}</td><td>{e.category||"—"}</td><td>{new Date(e.paid_at).toLocaleDateString("pt-BR")}</td><td>{money(Number(e.amount))}</td></tr>)}</DataTable>}</section>}
    {view==="team"&&<section className="panel page-panel"><h3>Equipe</h3><Empty text="Gerenciamento de permissões será adicionado respeitando as regras de segurança do banco."/></section>}
    {view==="settings"&&<section className="panel page-panel"><h3>Configurações</h3><p className="muted">Estabelecimento: {business.name}</p><p className="muted">Autenticação e dados conectados ao Supabase.</p></section>}
   </main>
   {showProduct&&<div className="modal-backdrop" onClick={()=>setShowProduct(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={addProduct}><div className="panel-head"><div><h3>Novo produto</h3><p>Cadastro direto no estoque do Rancho</p></div><button type="button" className="icon-btn" onClick={()=>setShowProduct(false)}><X/></button></div><label>Nome do produto<input value={productName} onChange={e=>setProductName(e.target.value)} required maxLength={100}/></label><div className="form-row"><label>Preço de venda<input type="number" min="0.01" step="0.01" value={productPrice} onChange={e=>setProductPrice(e.target.value)} required/></label><label>Preço de custo<input type="number" min="0" step="0.01" value={productCost} onChange={e=>setProductCost(e.target.value)}/></label></div><label>Estoque inicial<input type="number" min="0" step="0.01" value={productStock} onChange={e=>setProductStock(e.target.value)}/></label><button className="primary full" disabled={busy}>{busy?"Salvando...":"Salvar produto"}</button></form></div>}
+  {showExpense&&<div className="modal-backdrop" onClick={()=>setShowExpense(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={registerExpense}><div className="panel-head"><div><h3>Registrar despesa</h3><p>O lançamento será salvo no financeiro.</p></div><button type="button" className="icon-btn" onClick={()=>setShowExpense(false)}><X/></button></div><label>Descrição<input value={expenseDescription} onChange={e=>setExpenseDescription(e.target.value)} required maxLength={120}/></label><label>Categoria<select value={expenseCategory} onChange={e=>setExpenseCategory(e.target.value)}><option>Operacional</option><option>Fornecedor</option><option>Aluguel</option><option>Água e energia</option><option>Manutenção</option><option>Outros</option></select></label><label>Valor (R$)<input type="number" min="0.01" step="0.01" value={expenseAmount} onChange={e=>setExpenseAmount(e.target.value)} required/></label><label>Forma de pagamento<select value={expensePayment} onChange={e=>setExpensePayment(e.target.value)}><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="credit">Crédito</option><option value="debit">Débito</option><option value="other">Outro</option></select></label>{expensePayment==="cash"&&!cash&&<p className="error">Para registrar despesa em dinheiro, abra o caixa primeiro.</p>}<button className="primary full" disabled={busy||(expensePayment==="cash"&&!cash)}>{busy?"Salvando...":"Salvar despesa"}</button></form></div>}
+  {showCloseCash&&<div className="modal-backdrop" onClick={()=>setShowCloseCash(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={closeCash}><div className="panel-head"><div><h3>Fechar caixa</h3><p>Confira o esperado e informe o dinheiro contado.</p></div><button type="button" className="icon-btn" onClick={()=>setShowCloseCash(false)}><X/></button></div><div className="cash-summary"><span>Valor esperado em dinheiro</span><strong>{expectedCash===null?"Calculando...":money(expectedCash)}</strong></div><label>Dinheiro contado (R$)<input type="number" min="0" step="0.01" value={countedCash} onChange={e=>setCountedCash(e.target.value)} required/></label><button className="primary full" disabled={busy||expectedCash===null}>{busy?"Fechando...":"Confirmar fechamento"}</button></form></div>}
   {showOpenCash&&<div className="modal-backdrop" onClick={()=>setShowOpenCash(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={openCash}><div className="panel-head"><div><h3>Abrir caixa</h3><p>Informe o dinheiro disponível no início do turno.</p></div><button type="button" className="icon-btn" onClick={()=>setShowOpenCash(false)}><X/></button></div><label>Valor inicial (R$)<input type="number" min="0" step="0.01" value={openingAmount} onChange={e=>setOpeningAmount(e.target.value)} required/></label><button className="primary full" disabled={busy}>{busy?"Abrindo...":"Confirmar abertura"}</button></form></div>}
  </div>;
 }
