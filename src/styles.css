@@ -8,3 +8,48 @@
 
 .stock-actions{display:flex;gap:6px;flex-wrap:wrap}.small-action{background:#30291b;border:1px solid #66512b;border-radius:7px;color:#e5c477;padding:7px 9px;font-size:10px;font-weight:700;white-space:nowrap}.small-action.danger{background:#30201c;border-color:#704238;color:#e0a094}.stock-history{margin-top:26px;padding-top:8px;border-top:1px solid #393226}.stock-history .panel-head{margin-top:12px}
 @media(max-width:720px){.stock-actions{min-width:116px}.small-action{padding:7px 8px}}
+
+
+/* Rancho visual refresh: acolhedor, vibrante e responsivo */
+:root{color-scheme:dark;--gold:#f1c75b;--gold-soft:#ffe2a0;--orange:#e98236;--panel:#211d18;--line:#443727}
+body{background:radial-gradient(ellipse at 80% -10%,#493018 0,transparent 38%),radial-gradient(ellipse at 0% 45%,#2a2017 0,transparent 32%),#100f0d}
+.sidebar{background:linear-gradient(180deg,#211a13 0%,#151411 72%);border-right-color:#493721}
+.brand-mark{background:linear-gradient(145deg,#ffe29a,#e3a83d 58%,#a96826);box-shadow:0 8px 28px #e7a53b35}
+.brand strong{color:var(--gold-soft)}
+.business-chip{background:linear-gradient(110deg,#332719,#211d17);border-color:#5a4529}
+.nav-item{border-radius:11px;transition:background .18s ease,transform .18s ease,color .18s ease}
+.nav-item:hover{transform:translateX(2px);background:#3a2b1b}
+.nav-item.active{background:linear-gradient(100deg,#4b351c,#302519);color:#ffe09a;box-shadow:inset 3px 0 #f1bd4d}
+.main{max-width:1700px}
+.topbar{border-bottom-color:#493a29}
+.topbar h2{letter-spacing:-.4px}
+.welcome{padding-top:35px}
+.welcome h1{font-size:clamp(25px,3vw,34px);letter-spacing:-1px}
+.gold{color:#ffd36e}
+.primary{background:linear-gradient(115deg,#ffdc82,#f0b94d 55%,#d98a36);box-shadow:0 5px 16px #d48b3224;transition:transform .16s ease,filter .16s ease}
+.primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
+.secondary{background:#382b1c;border:1px solid #604626;color:#ffdc8a}
+.stat-card,.panel{background:linear-gradient(145deg,#252018,#1b1915 78%);border-color:#493a29;box-shadow:0 8px 24px #0002}
+.stat-card{position:relative;overflow:hidden;transition:transform .18s ease,border-color .18s ease}
+.stat-card:after{content:"";position:absolute;width:90px;height:90px;right:-38px;top:-42px;border-radius:50%;background:#e5a83a12}
+.stat-card:hover{transform:translateY(-3px);border-color:#856333}
+.stat-icon{background:linear-gradient(145deg,#59401e,#342819);color:#ffda7d}
+.panel{border-radius:16px}
+.panel-head h3,.page-panel h3{letter-spacing:-.2px}
+.sale-row,.stock-row{border-top-color:#3a3024}
+.product-tile{background:linear-gradient(145deg,#302719,#211d17);border-color:#57432a;border-radius:14px;transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease}
+.product-tile:hover:not(:disabled){transform:translateY(-3px);border-color:#edbd5a;box-shadow:0 8px 20px #0003}
+.product-tile-icon{background:linear-gradient(145deg,#67451f,#382a1a);color:#ffdc85}
+.product-tile strong{color:#ffd779}
+.searchbox,.checkout input,.checkout select,.modal input,.login-card input{background:#15130f;border-color:#51402a}
+.searchbox:focus-within,.checkout input:focus,.checkout select:focus{border-color:#e9b64e}
+.table-wrap{border:1px solid #403426;border-radius:11px}
+th{background:#292218;color:#e4c78d}
+td{border-bottom-color:#3a3024}
+.status.paid{background:#1e422c;color:#9ce0a9}
+.notice{background:#203a27;border-color:#396b43}
+.alert{background:#482c1e;border-color:#80512d}
+.modal{background:linear-gradient(145deg,#292218,#191714);border-color:#70552e;box-shadow:0 20px 70px #0008}
+.login-card{background:linear-gradient(145deg,#292218,#191714);border-color:#574329}
+.avatar{background:linear-gradient(145deg,#6c4b21,#352617);color:#ffe09a}
+@media(max-width:720px){.main{padding-left:13px;padding-right:13px}.welcome{padding-top:23px}.stat-card{border-radius:12px}.panel{border-radius:14px}.sidebar{box-shadow:15px 0 45px #0008}}
