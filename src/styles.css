@@ -278,3 +278,13 @@ body{background:#f5f6f8;color:#252b36}
 .kitchen-new-badge{padding:4px 7px;border-radius:20px;background:#e9434f;color:#fff;font-size:9px;font-weight:900;letter-spacing:.4px}
 .kitchen-ticket h4{margin:9px 0 10px}
 @media(max-width:520px){.kitchen-summary{gap:6px}.kitchen-summary-card{align-items:flex-start;flex-direction:column;padding:10px}.kitchen-summary-card b{font-size:20px}.kitchen-summary-card small{font-size:10px}}
+
+/* Alertas de retirada de pedidos prontos */
+.waiter-delay-banner{display:flex;align-items:center;gap:8px;padding:11px 13px;margin:0 0 8px;border:1px solid #f0d18d;border-radius:10px;background:#fff8e8;color:#946200;font-size:12px;font-weight:800}
+.waiter-ready-item{border-radius:10px;padding:11px 9px;margin:4px 0}
+.waiter-ready-item.warning{background:#fffaf0;border:1px solid #f0d18d}
+.waiter-ready-item.late{background:#fff4f4;border:1px solid #edb1b4}
+.waiter-ready-time{display:block;margin-top:5px;font-size:10px;font-weight:700}
+.waiter-ready-time.normal{color:#299b62}.waiter-ready-time.warning{color:#a66b00}.waiter-ready-time.late{color:#c8323d}
+.waiter-delay-pill{padding:5px 7px;border-radius:20px;font-size:9px;white-space:nowrap}
+.waiter-delay-pill.warning{background:#fff0c7;color:#946200}.waiter-delay-pill.late{background:#ffe0e1;color:#b8323b}
