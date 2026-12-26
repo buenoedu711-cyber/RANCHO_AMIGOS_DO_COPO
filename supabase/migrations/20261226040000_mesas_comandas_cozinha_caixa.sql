@@ -30,22 +30,6 @@ with check (exists (
     and m.role in ('owner','manager')
 ));
 
-drop policy if exists "kitchen update tab items" on public.tab_items;
-create policy "kitchen update tab items" on public.tab_items
-for update to authenticated
-using (exists (
-  select 1 from public.business_members m
-  where m.business_id=tab_items.business_id
-    and m.user_id=(select auth.uid()) and m.active
-    and m.role in ('owner','manager','cashier','kitchen','waiter')
-))
-with check (exists (
-  select 1 from public.business_members m
-  where m.business_id=tab_items.business_id
-    and m.user_id=(select auth.uid()) and m.active
-    and m.role in ('owner','manager','cashier','kitchen','waiter')
-));
-
 create or replace function public.update_tab_item_status(
   p_business_id uuid, p_item_id uuid, p_status text
 ) returns void
