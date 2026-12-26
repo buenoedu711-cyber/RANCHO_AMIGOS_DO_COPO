@@ -64,6 +64,7 @@ declare
   v_subtotal numeric := 0;
   v_discount numeric := coalesce(p_discount,0);
   v_paid numeric;
+  v_group record;
 begin
   if auth.uid() is null then raise exception 'Entre na sua conta para fechar a comanda.'; end if;
   if not exists (
@@ -83,20 +84,23 @@ begin
     select 1 from public.tab_items i
     where i.tab_id=p_tab_id and i.business_id=p_business_id and i.status <> 'cancelled'
   ) then raise exception 'Adicione pelo menos um item à comanda.'; end if;
-  for v_item in
-    select * from public.tab_items i
+  for v_group in
+    select i.product_id, sum(i.quantity) as total_quantity
+    from public.tab_items i
     where i.tab_id=p_tab_id and i.business_id=p_business_id and i.status <> 'cancelled'
-    order by i.product_id
+    group by i.product_id order by i.product_id
   loop
-    if v_item.product_id is null then raise exception 'Um item da comanda não está vinculado a um produto.'; end if;
+    if v_group.product_id is null then raise exception 'Um item da comanda não está vinculado a um produto.'; end if;
     select * into v_product from public.products p
-    where p.id=v_item.product_id and p.business_id=p_business_id and p.active=true for update;
+    where p.id=v_group.product_id and p.business_id=p_business_id and p.active=true for update;
     if not found then raise exception 'Um produto da comanda não está mais disponível.'; end if;
-    if v_product.stock_controlled and v_product.stock_quantity < v_item.quantity then
+    if v_product.stock_controlled and v_product.stock_quantity < v_group.total_quantity then
       raise exception 'Estoque insuficiente para: %', v_product.name;
     end if;
-    v_subtotal := v_subtotal + (v_item.unit_price * v_item.quantity);
   end loop;
+  select coalesce(sum(i.unit_price*i.quantity),0) into v_subtotal
+  from public.tab_items i
+  where i.tab_id=p_tab_id and i.business_id=p_business_id and i.status <> 'cancelled';
   if v_discount < 0 or v_discount > v_subtotal then raise exception 'Desconto inválido.'; end if;
   v_paid := v_subtotal-v_discount;
   if v_paid <= 0 then raise exception 'O total da comanda precisa ser maior que zero.'; end if;
