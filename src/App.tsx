@@ -132,7 +132,7 @@ export default function App(){
  async function logout(){await supabase?.auth.signOut();}
  async function addProduct(e:FormEvent){
   e.preventDefault();if(!supabase||!business)return;setBusy(true);setError("");
-  const {data,error}=await supabase.from("products").insert({business_id:business.id,name:productName.trim(),sku:productSku.trim()||null,price:Number(productPrice),cost_price:Number(productCost||0),stock_quantity:Number(productStock||0),stock_controlled:true,active:true}).select("id,name,price,cost_price,stock_quantity,stock_controlled,active,category_id").single();
+  const {data,error}=await supabase.from("products").insert({business_id:business.id,name:productName.trim(),sku:productSku.trim()||null,price:Number(productPrice),cost_price:Number(productCost||0),stock_quantity:Number(productStock||0),stock_controlled:true,active:true}).select("id,name,sku,price,cost_price,stock_quantity,stock_controlled,active,category_id").single();
   if(error)setError(error.message);else if(data)setProducts(old=>[...old,data as Product].sort((a,b)=>a.name.localeCompare(b.name)));
   setBusy(false);if(!error){setShowProduct(false);setProductName("");setProductSku("");setProductPrice("");setProductCost("");setProductStock("0");setNotice("Produto cadastrado.");}
  }
@@ -151,7 +151,7 @@ export default function App(){
   if(error)setError(error.message);else{
    setCart([]);setDiscount("0");setCashReceived("");setScanCode("");setNotice("Venda registrada com sucesso. Código: "+String(data).slice(0,8).toUpperCase()+(paymentMethod==="cash"?" · Troco: "+money(Math.max(0,Number(cashReceived)-finalTotal)):""));
    const [p,s]=await Promise.all([
-    supabase.from("products").select("id,name,price,cost_price,stock_quantity,stock_controlled,active,category_id").eq("business_id",business.id).eq("active",true).order("name"),
+    supabase.from("products").select("id,name,sku,price,cost_price,stock_quantity,stock_controlled,active,category_id").eq("business_id",business.id).eq("active",true).order("name"),
     supabase.from("sales").select("id,total,status,created_at").eq("business_id",business.id).order("created_at",{ascending:false}).limit(100)
    ]);
    if(!p.error&&p.data)setProducts(p.data as Product[]);if(!s.error&&s.data)setSales(s.data as Sale[]);
