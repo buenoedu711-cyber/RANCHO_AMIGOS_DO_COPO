@@ -10,3 +10,4 @@
 <rect x="125" y="470" width="350" height="70" rx="12" fill="#3c2109" stroke="url(#gold)" stroke-width="6"/><text x="300" y="520" fill="url(#gold)" font-family="Georgia,serif" font-size="52" font-weight="bold" text-anchor="middle">DO COPO</text>
 <path d="M180 560 Q230 535 270 560 M330 560 Q370 535 420 560" fill="none" stroke="url(#gold)" stroke-width="5"/><path d="M300 548 l10 17 20 2 -15 13 4 20 -19 -10 -18 10 4 -20 -15 -13 20 -2Z" fill="url(#gold)"/>
 </svg>
+<!-- rebuild trigger: keep the Rancho logo asset deployed from main -->
