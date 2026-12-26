@@ -258,3 +258,23 @@ body{background:#f5f6f8;color:#252b36}
 .kitchen-actions{margin-top:13px}
 .kitchen-actions button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
 @media(max-width:700px){.order-workspace{grid-template-columns:1fr}.order-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:240px}.order-create{align-items:stretch}.order-create>div{width:100%}.add-table-form{flex-direction:column}.order-checkout-row{align-items:stretch;flex-direction:column}.order-checkout-row button{width:100%;justify-content:center}.dining-table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* Painel da cozinha: fila ao vivo, prioridade por tempo e alertas visuais */
+.kitchen-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.kitchen-summary-card{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px 14px;border:1px solid #edf0f4;border-radius:12px;background:#fff}
+.kitchen-summary-card small{font-size:11px;font-weight:700;color:#697386}
+.kitchen-summary-card b{font-size:22px;font-variant-numeric:tabular-nums}
+.kitchen-summary-card.pending{background:#fffaf0;border-color:#f2dfb5}.kitchen-summary-card.pending b{color:#a66b00}
+.kitchen-summary-card.preparing{background:#f2f7ff;border-color:#d8e5fa}.kitchen-summary-card.preparing b{color:#3262a8}
+.kitchen-summary-card.ready{background:#f0fbf4;border-color:#d5efdf}.kitchen-summary-card.ready b{color:#25804c}
+.kitchen-ticket{position:relative;overflow:hidden}
+.kitchen-ticket.normal{border-color:#e6ebf0}
+.kitchen-ticket.warning{border-color:#f0d18d;background:#fffdf7}
+.kitchen-ticket.late{border-color:#edb1b4;background:#fff8f8}
+.kitchen-ticket.new-order{box-shadow:0 0 0 2px #e9434f22,0 7px 20px #e9434f12}
+.kitchen-wait-line{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:9px 0 2px}
+.kitchen-wait{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800}
+.kitchen-wait.normal{color:#299b62}.kitchen-wait.warning{color:#a66b00}.kitchen-wait.late{color:#c8323d}
+.kitchen-new-badge{padding:4px 7px;border-radius:20px;background:#e9434f;color:#fff;font-size:9px;font-weight:900;letter-spacing:.4px}
+.kitchen-ticket h4{margin:9px 0 10px}
+@media(max-width:520px){.kitchen-summary{gap:6px}.kitchen-summary-card{align-items:flex-start;flex-direction:column;padding:10px}.kitchen-summary-card b{font-size:20px}.kitchen-summary-card small{font-size:10px}}
