@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Activity, Archive, ArrowDownLeft, ArrowUpRight, BarChart3, Beer, Boxes, ChevronRight, CircleDollarSign, ClipboardList, CreditCard, LayoutDashboard, Package, Plus, Search, Settings, ShieldCheck, ShoppingCart, Users, Wallet, X, Minus, Trash2, LockKeyhole, LogOut, Truck, Store } from "lucide-react";
+import { Activity, Archive, ArrowDownLeft, ArrowUpRight, BarChart3, Beer, Boxes, ChevronRight, CircleDollarSign, ClipboardList, CreditCard, LayoutDashboard, Package, Plus, Search, Settings, ShieldCheck, ShoppingCart, Users, Wallet, X, Minus, Trash2, LockKeyhole, LogOut, Truck, Store, CheckCircle2 } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { getCurrentBusiness, isSupabaseConfigured, supabase, type Business } from "./lib/supabase";
 import Team from "./components/Team";
@@ -9,10 +9,10 @@ import Orders from "./components/Orders";
 type Product = { id:string; name:string; sku:string|null; price:number; cost_price:number; stock_quantity:number; min_stock:number; stock_controlled:boolean; active:boolean; category_id:string|null };
 type Sale = { id:string; total:number; status:string; created_at:string };
 type CashSession = { id:string; opening_amount:number; status:string; opened_at:string; expected_cash?:number|null; cash_difference?:number|null };
-type Expense = { id:string; description:string; category:string|null; amount:number; paid_at:string };
+type Expense = { id:string; description:string; category:string|null; amount:number; paid_at:string; purchase_id?:string|null; payment_method?:string };
 type StockMovement = { id:string; product_id:string; movement_type:string; quantity:number; note:string|null; created_at:string; created_by:string|null };
 type Supplier = { id:string; name:string; contact_name:string|null; phone:string|null; notes:string|null; active:boolean };
-type Purchase = { id:string; supplier_name:string|null; total:number; payment_method:string; payment_status:string; note:string|null; created_at:string };
+type Purchase = { id:string; supplier_name:string|null; total:number; payment_method:string; payment_status:string; note:string|null; created_at:string; paid_at?:string|null };
 type PurchaseLineDraft = { product_id:string; quantity:string; unit_cost:string };
 type CartItem = { product:Product; quantity:number };
 type View = "dashboard"|"pdv"|"orders"|"products"|"stock"|"purchases"|"sales"|"finance"|"team"|"settings";
@@ -39,9 +39,10 @@ export default function App(){
  const [stockProduct,setStockProduct]=useState<Product|null>(null),[stockQuantity,setStockQuantity]=useState(""),[stockType,setStockType]=useState("entry"),[stockNote,setStockNote]=useState("");
  const [showMinStockModal,setShowMinStockModal]=useState(false),[minStockValue,setMinStockValue]=useState("5");
  const [suppliers,setSuppliers]=useState<Supplier[]>([]),[purchases,setPurchases]=useState<Purchase[]>([]);
- const [showSupplierModal,setShowSupplierModal]=useState(false),[showPurchaseModal,setShowPurchaseModal]=useState(false);
+ const [showSupplierModal,setShowSupplierModal]=useState(false),[showPurchaseModal,setShowPurchaseModal]=useState(false),[showSettlePurchase,setShowSettlePurchase]=useState(false);
  const [supplierName,setSupplierName]=useState(""),[supplierContact,setSupplierContact]=useState(""),[supplierPhone,setSupplierPhone]=useState(""),[supplierNotes,setSupplierNotes]=useState("");
  const [purchaseSupplier,setPurchaseSupplier]=useState(""),[purchasePayment,setPurchasePayment]=useState("pix"),[purchasePaymentStatus,setPurchasePaymentStatus]=useState("pending"),[purchaseNote,setPurchaseNote]=useState("");
+ const [settlementPurchase,setSettlementPurchase]=useState<Purchase|null>(null),[settlementPayment,setSettlementPayment]=useState("pix");
  const [purchaseLines,setPurchaseLines]=useState<PurchaseLineDraft[]>([{product_id:"",quantity:"1",unit_cost:""}]);
 
  useEffect(()=>{
@@ -75,7 +76,7 @@ export default function App(){
   let active=true;
   async function loadExpenses(){
    if(!supabase||!business){setExpenses([]);return;}
-   const {data,error}=await supabase.from("expenses").select("id,description,category,amount,paid_at").eq("business_id",business.id).order("paid_at",{ascending:false}).limit(100);
+   const {data,error}=await supabase.from("expenses").select("id,description,category,amount,paid_at,purchase_id,payment_method").eq("business_id",business.id).order("paid_at",{ascending:false}).limit(100);
    if(!active)return;
    if(error)setError(error.message);else setExpenses((data||[]) as Expense[]);
   }
@@ -97,7 +98,7 @@ export default function App(){
    if(!supabase||!business){setSuppliers([]);setPurchases([]);return;}
    const [supplierResult,purchaseResult]=await Promise.all([
     supabase.from("suppliers").select("id,name,contact_name,phone,notes,active").eq("business_id",business.id).eq("active",true).order("name"),
-    supabase.from("purchases").select("id,supplier_name,total,payment_method,payment_status,note,created_at").eq("business_id",business.id).order("created_at",{ascending:false}).limit(100)
+    supabase.from("purchases").select("id,supplier_name,total,payment_method,payment_status,note,created_at,paid_at").eq("business_id",business.id).order("created_at",{ascending:false}).limit(100)
    ]);
    if(!active)return;
    if(supplierResult.error)setError(supplierResult.error.message);else setSuppliers((supplierResult.data||[]) as Supplier[]);
@@ -110,6 +111,8 @@ export default function App(){
  const totalToday=todaySales.reduce((a,s)=>a+Number(s.total),0);
  const todayExpenses=expenses.filter(e=>new Date(e.paid_at).toDateString()===new Date().toDateString());
  const totalExpensesToday=todayExpenses.reduce((a,e)=>a+Number(e.amount),0);
+ const pendingPurchases=purchases.filter(p=>p.payment_status==="pending");
+ const totalPendingPurchases=pendingPurchases.reduce((sum,p)=>sum+Number(p.total),0);
  const lowStock=products.filter(p=>p.stock_controlled&&Number(p.stock_quantity)<=Number(p.min_stock??5));
  const outOfStock=products.filter(p=>p.stock_controlled&&Number(p.stock_quantity)<=0);
  const inventoryCost=products.filter(p=>p.stock_controlled).reduce((sum,p)=>sum+Number(p.stock_quantity)*Number(p.cost_price),0);
@@ -225,15 +228,33 @@ export default function App(){
   const items=purchaseLines.filter(line=>line.product_id).map(line=>({product_id:line.product_id,quantity:Number(line.quantity),unit_cost:Number(line.unit_cost)}));
   if(!items.length||items.some(item=>!Number.isFinite(item.quantity)||item.quantity<=0||!Number.isFinite(item.unit_cost)||item.unit_cost<0)){setError("Confira os produtos, quantidades e custos da compra.");return;}
   setBusy(true);setError("");setNotice("");
-  const {error}=await supabase.rpc("register_purchase",{p_business_id:business.id,p_supplier_id:purchaseSupplier||null,p_payment_method:purchasePayment,p_payment_status:purchasePaymentStatus,p_note:purchaseNote.trim()||null,p_items:items});
+  if(purchasePaymentStatus==="paid"&&purchasePayment==="cash"&&!cash){setError("Abra o caixa antes de registrar uma compra paga em dinheiro.");return;}
+  const {error}=await supabase.rpc("register_purchase",{p_business_id:business.id,p_supplier_id:purchaseSupplier||null,p_payment_method:purchasePayment,p_payment_status:purchasePaymentStatus,p_note:purchaseNote.trim()||null,p_items:items,p_cash_session_id:purchasePaymentStatus==="paid"&&purchasePayment==="cash"?cash?.id:null});
   if(error)setError(error.message);else{
-   const [p,m,h]=await Promise.all([
+   const [p,m,h,x]=await Promise.all([
     supabase.from("products").select("id,name,sku,price,cost_price,stock_quantity,min_stock,stock_controlled,active,category_id").eq("business_id",business.id).eq("active",true).order("name"),
     supabase.from("stock_movements").select("id,product_id,movement_type,quantity,note,created_at,created_by").eq("business_id",business.id).order("created_at",{ascending:false}).limit(100),
-    supabase.from("purchases").select("id,supplier_name,total,payment_method,payment_status,note,created_at").eq("business_id",business.id).order("created_at",{ascending:false}).limit(100)
+    supabase.from("purchases").select("id,supplier_name,total,payment_method,payment_status,note,created_at,paid_at").eq("business_id",business.id).order("created_at",{ascending:false}).limit(100),
+    supabase.from("expenses").select("id,description,category,amount,paid_at,purchase_id,payment_method").eq("business_id",business.id).order("paid_at",{ascending:false}).limit(100)
    ]);
-   if(!p.error&&p.data)setProducts(p.data as Product[]);if(!m.error&&m.data)setStockMovements(m.data as StockMovement[]);if(!h.error&&h.data)setPurchases(h.data as Purchase[]);
+   if(!p.error&&p.data)setProducts(p.data as Product[]);if(!m.error&&m.data)setStockMovements(m.data as StockMovement[]);if(!h.error&&h.data)setPurchases(h.data as Purchase[]);if(!x.error&&x.data)setExpenses(x.data as Expense[]);
    setShowPurchaseModal(false);setPurchaseSupplier("");setPurchaseNote("");setPurchaseLines([{product_id:"",quantity:"1",unit_cost:""}]);setNotice("Compra registrada. Estoque e custo dos produtos atualizados.");
+  }
+  setBusy(false);
+ }
+ async function settlePurchase(e:FormEvent){
+  e.preventDefault();if(!supabase||!business||!settlementPurchase)return;
+  if(settlementPayment==="cash"&&!cash){setError("Abra o caixa antes de pagar uma compra em dinheiro.");return;}
+  setBusy(true);setError("");setNotice("");
+  const {error}=await supabase.rpc("settle_purchase",{p_business_id:business.id,p_purchase_id:settlementPurchase.id,p_payment_method:settlementPayment,p_cash_session_id:settlementPayment==="cash"?cash?.id:null});
+  if(error)setError(error.message);else{
+   const [purchaseResult,expenseResult]=await Promise.all([
+    supabase.from("purchases").select("id,supplier_name,total,payment_method,payment_status,note,created_at,paid_at").eq("business_id",business.id).order("created_at",{ascending:false}).limit(100),
+    supabase.from("expenses").select("id,description,category,amount,paid_at,purchase_id,payment_method").eq("business_id",business.id).order("paid_at",{ascending:false}).limit(100)
+   ]);
+   if(purchaseResult.error)setError(purchaseResult.error.message);else setPurchases((purchaseResult.data||[]) as Purchase[]);
+   if(expenseResult.error)setError(expenseResult.error.message);else setExpenses((expenseResult.data||[]) as Expense[]);
+   setShowSettlePurchase(false);setSettlementPurchase(null);setNotice("Compra marcada como paga e lançada automaticamente no Financeiro.");
   }
   setBusy(false);
  }
@@ -307,16 +328,16 @@ export default function App(){
    </section>}
    {view==="purchases"&&<section className="purchases-page">
     <div className="stock-page-heading"><div><h3>Compras e fornecedores</h3><p>Registre as reposições e atualize o estoque em uma única operação.</p></div><div className="purchase-top-actions"><button className="secondary" onClick={()=>setShowSupplierModal(true)}><Store size={16}/> Novo fornecedor</button><button className="primary" onClick={()=>setShowPurchaseModal(true)}><Plus size={16}/> Registrar compra</button></div></div>
-    <div className="stats compact stock-summary"><Stat icon={Truck} label="Fornecedores ativos" value={String(suppliers.length)} note="Cadastrados no Rancho"/><Stat icon={ClipboardList} label="Compras registradas" value={String(purchases.length)} note="Últimos 100 lançamentos"/><Stat icon={CircleDollarSign} label="Total comprado" value={money(purchases.reduce((sum,p)=>sum+Number(p.total),0))} note="Histórico carregado"/></div>
+    <div className="stats compact stock-summary"><Stat icon={Truck} label="Fornecedores ativos" value={String(suppliers.length)} note="Cadastrados no Rancho"/><Stat icon={ClipboardList} label="Compras registradas" value={String(purchases.length)} note="Últimos 100 lançamentos"/><Stat icon={CircleDollarSign} label="Total comprado" value={money(purchases.reduce((sum,p)=>sum+Number(p.total),0))} note="Histórico carregado"/><Stat icon={Wallet} label="Contas a pagar" value={money(totalPendingPurchases)} note={pendingPurchases.length+" compras pendentes"}/></div>
     <section className="panel page-panel"><div className="panel-head"><div><h3>Histórico de compras</h3><p>As compras recebidas entram no estoque automaticamente.</p></div></div>
-     {purchases.length===0?<Empty text="Nenhuma compra registrada ainda."/>:<DataTable headers={["Fornecedor","Data","Total","Pagamento","Situação"]}>{purchases.map(p=><tr key={p.id}><td><b>{p.supplier_name||"Compra avulsa"}</b><small className="purchase-ref">#{p.id.slice(0,8).toUpperCase()}</small></td><td>{new Date(p.created_at).toLocaleString("pt-BR")}</td><td><b>{money(Number(p.total))}</b></td><td>{({cash:"Dinheiro",pix:"Pix",credit:"Crédito",debit:"Débito",other:"Outro"} as Record<string,string>)[p.payment_method]||p.payment_method}</td><td><span className={p.payment_status==="paid"?"status paid":"status warning"}>{p.payment_status==="paid"?"Pago":"Pendente"}</span></td></tr>)}</DataTable>}
+     {purchases.length===0?<Empty text="Nenhuma compra registrada ainda."/>:<DataTable headers={["Fornecedor","Data","Total","Pagamento","Situação","Ação"]}>{purchases.map(p=><tr key={p.id}><td><b>{p.supplier_name||"Compra avulsa"}</b><small className="purchase-ref">#{p.id.slice(0,8).toUpperCase()}</small></td><td>{new Date(p.created_at).toLocaleString("pt-BR")}</td><td><b>{money(Number(p.total))}</b></td><td>{({cash:"Dinheiro",pix:"Pix",credit:"Crédito",debit:"Débito",other:"Outro"} as Record<string,string>)[p.payment_method]||p.payment_method}</td><td><span className={p.payment_status==="paid"?"status paid":"status warning"}>{p.payment_status==="paid"?"Pago":"Pendente"}</span></td><td>{p.payment_status==="pending"?<button className="small-action" onClick={()=>{setSettlementPurchase(p);setSettlementPayment(p.payment_method||"pix");setShowSettlePurchase(true);}}><CheckCircle2 size={14}/> Pagar</button>:<span className="muted">—</span>}</td></tr>)}</DataTable>}
     </section>
     <section className="panel page-panel"><div className="panel-head"><div><h3>Fornecedores</h3><p>Contatos para facilitar as próximas reposições.</p></div><button className="secondary" onClick={()=>setShowSupplierModal(true)}><Plus size={15}/> Adicionar</button></div>
      {suppliers.length===0?<Empty text="Cadastre seu primeiro fornecedor."/>:<div className="supplier-grid">{suppliers.map(s=><div className="supplier-card" key={s.id}><span className="supplier-icon"><Store size={18}/></span><div><b>{s.name}</b><small>{s.contact_name||"Contato não informado"}</small>{s.phone&&<small>{s.phone}</small>}</div></div>)}</div>}
     </section>
    </section>}
    {view==="sales"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Histórico de vendas</h3><p>Últimas 100 vendas reais</p></div></div>{sales.length===0?<Empty text="Ainda não existem vendas."/>:<DataTable headers={["Identificação","Data","Total","Status"]}>{sales.map(s=><tr key={s.id}><td>#{s.id.slice(0,8).toUpperCase()}</td><td>{new Date(s.created_at).toLocaleString("pt-BR")}</td><td>{money(Number(s.total))}</td><td>{s.status}</td></tr>)}</DataTable>}</section>}
-   {view==="finance"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Financeiro</h3><p>Resumo baseado nas vendas pagas reais.</p></div><Wallet/></div><div className="stats compact"><Stat icon={ArrowUpRight} label="Vendas pagas hoje" value={money(totalToday)} note={todaySales.length+" vendas reais"}/><Stat icon={ArrowDownLeft} label="Despesas hoje" value={money(totalExpensesToday)} note={todayExpenses.length+" lançamentos reais"}/></div><div className="finance-actions"><button className="primary" onClick={()=>setShowExpense(true)}><Plus size={16}/> Registrar despesa</button>{cash?<button className="secondary" onClick={async()=>{const amount=await calculateExpectedCash();if(amount!==null){setCountedCash("");setShowCloseCash(true);}}}>Fechar caixa</button>:<button className="secondary" onClick={()=>setShowOpenCash(true)}>Abrir caixa</button>}</div>{cash&&<div className="cash-summary"><b>Caixa em andamento</b><span>Aberto desde {new Date(cash.opened_at).toLocaleString("pt-BR")}</span>{expectedCash!==null&&<strong>Valor esperado: {money(expectedCash)}</strong>}</div>}{expenses.length===0?<Empty text="Nenhuma despesa registrada."/>:<DataTable headers={["Descrição","Categoria","Data","Valor"]}>{expenses.slice(0,30).map(e=><tr key={e.id}><td>{e.description}</td><td>{e.category||"—"}</td><td>{new Date(e.paid_at).toLocaleDateString("pt-BR")}</td><td>{money(Number(e.amount))}</td></tr>)}</DataTable>}</section>}
+   {view==="finance"&&<section className="panel page-panel"><div className="panel-head"><div><h3>Financeiro</h3><p>Resumo baseado nas vendas pagas reais.</p></div><Wallet/></div><div className="stats compact"><Stat icon={ArrowUpRight} label="Vendas pagas hoje" value={money(totalToday)} note={todaySales.length+" vendas reais"}/><Stat icon={ArrowDownLeft} label="Despesas pagas hoje" value={money(totalExpensesToday)} note={todayExpenses.length+" lançamentos reais"}/><Stat icon={Wallet} label="Contas a pagar" value={money(totalPendingPurchases)} note={pendingPurchases.length+" compras pendentes"}/></div><div className="finance-actions"><button className="primary" onClick={()=>setShowExpense(true)}><Plus size={16}/> Registrar despesa</button>{cash?<button className="secondary" onClick={async()=>{const amount=await calculateExpectedCash();if(amount!==null){setCountedCash("");setShowCloseCash(true);}}}>Fechar caixa</button>:<button className="secondary" onClick={()=>setShowOpenCash(true)}>Abrir caixa</button>}</div>{cash&&<div className="cash-summary"><b>Caixa em andamento</b><span>Aberto desde {new Date(cash.opened_at).toLocaleString("pt-BR")}</span>{expectedCash!==null&&<strong>Valor esperado: {money(expectedCash)}</strong>}</div>}{pendingPurchases.length>0&&<section className="finance-pending"><div className="panel-head"><div><h3>Contas a pagar</h3><p>Compras recebidas que ainda aguardam pagamento.</p></div></div><DataTable headers={["Fornecedor","Data da compra","Valor","Ação"]}>{pendingPurchases.map(p=><tr key={p.id}><td>{p.supplier_name||"Compra avulsa"}</td><td>{new Date(p.created_at).toLocaleDateString("pt-BR")}</td><td><b>{money(Number(p.total))}</b></td><td><button className="small-action" onClick={()=>{setSettlementPurchase(p);setSettlementPayment(p.payment_method||"pix");setShowSettlePurchase(true);}}>Dar baixa</button></td></tr>)}</DataTable></section>}{expenses.length===0?<Empty text="Nenhuma despesa registrada."/>:<DataTable headers={["Descrição","Categoria","Data","Valor"]}>{expenses.slice(0,30).map(e=><tr key={e.id}><td>{e.description}</td><td>{e.category||"—"}</td><td>{new Date(e.paid_at).toLocaleDateString("pt-BR")}</td><td>{money(Number(e.amount))}</td></tr>)}</DataTable>}</section>}
    {view==="orders"&&<Orders businessId={business.id} userId={session.user.id} role={business.role}/>}
    {view==="team"&&<Team businessId={business.id} userId={session.user.id}/>}
    {view==="settings"&&<section className="panel page-panel"><h3>Configurações</h3><p className="muted">Estabelecimento: {business.name}</p><p className="muted">Autenticação e dados conectados ao Supabase.</p></section>}
@@ -331,6 +352,7 @@ export default function App(){
    <label>Observação (opcional)<input value={purchaseNote} onChange={e=>setPurchaseNote(e.target.value)} maxLength={240} placeholder="Ex.: nota fiscal, número do pedido..."/></label>
    <p className="cash-close-hint">Ao confirmar, as quantidades serão somadas ao estoque e o custo unitário será atualizado no cadastro de cada produto.</p><button className="primary full" disabled={busy||products.length===0}>{busy?"Registrando compra...":"Confirmar compra e atualizar estoque"}</button>
   </form></div>}
+  {showSettlePurchase&&settlementPurchase&&<div className="modal-backdrop" onClick={()=>setShowSettlePurchase(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={settlePurchase}><div className="panel-head"><div><h3>Quitar compra</h3><p>{settlementPurchase.supplier_name||"Compra avulsa"} · {money(Number(settlementPurchase.total))}</p></div><button type="button" className="icon-btn" onClick={()=>setShowSettlePurchase(false)}><X/></button></div><label>Forma de pagamento<select value={settlementPayment} onChange={e=>setSettlementPayment(e.target.value)}><option value="pix">Pix</option><option value="cash">Dinheiro</option><option value="credit">Crédito</option><option value="debit">Débito</option><option value="other">Outro</option></select></label>{settlementPayment==="cash"&&!cash&&<p className="error">Abra o caixa antes de pagar em dinheiro.</p>}<p className="cash-close-hint">Ao confirmar, a compra será marcada como paga e lançada automaticamente como despesa no Financeiro. Se for em dinheiro, também será registrada como saída do caixa.</p><button className="primary full" disabled={busy||(settlementPayment==="cash"&&!cash)}>{busy?"Registrando pagamento...":"Confirmar pagamento"}</button></form></div>}
   {showMinStockModal&&stockProduct&&<div className="modal-backdrop" onClick={()=>setShowMinStockModal(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={saveMinStock}><div className="panel-head"><div><h3>Estoque mínimo</h3><p>{stockProduct.name}</p></div><button type="button" className="icon-btn" onClick={()=>setShowMinStockModal(false)}><X/></button></div><label>Alertar quando chegar a<input type="number" min="0" step="0.01" value={minStockValue} onChange={e=>setMinStockValue(e.target.value)} required/></label><p className="cash-close-hint">Quando a quantidade disponível ficar igual ou abaixo desse limite, o produto aparecerá nos alertas de reposição.</p><button className="primary full" disabled={busy}>{busy?"Salvando...":"Salvar limite mínimo"}</button></form></div>}
   {showStockModal&&stockProduct&&<div className="modal-backdrop" onClick={()=>setShowStockModal(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={adjustStock}><div className="panel-head"><div><h3>{stockType==="entry"?"Entrada de estoque":"Saída de estoque"}</h3><p>{stockProduct.name} · Disponível: {stockProduct.stock_quantity}</p></div><button type="button" className="icon-btn" onClick={()=>setShowStockModal(false)}><X/></button></div><label>Quantidade<input type="number" min="0.01" step="0.01" value={stockQuantity} onChange={e=>setStockQuantity(e.target.value)} required/></label><label>Observação (opcional)<input value={stockNote} onChange={e=>setStockNote(e.target.value)} maxLength={160} placeholder="Ex.: compra de fornecedor"/></label><button className="primary full" disabled={busy}>{busy?"Registrando...":stockType==="entry"?"Confirmar entrada":"Confirmar saída"}</button></form></div>}
   {showProduct&&<div className="modal-backdrop" onClick={()=>setShowProduct(false)}><form className="modal" onClick={e=>e.stopPropagation()} onSubmit={addProduct}><div className="panel-head"><div><h3>Novo produto</h3><p>Cadastro direto no estoque do Rancho</p></div><button type="button" className="icon-btn" onClick={()=>setShowProduct(false)}><X/></button></div><label>Nome do produto<input value={productName} onChange={e=>setProductName(e.target.value)} required maxLength={100}/></label><label>Código de barras / SKU (opcional)<input value={productSku} onChange={e=>setProductSku(e.target.value)} maxLength={80} placeholder="Bipe ou digite o código"/></label><div className="form-row"><label>Preço de venda<input type="number" min="0.01" step="0.01" value={productPrice} onChange={e=>setProductPrice(e.target.value)} required/></label><label>Preço de custo<input type="number" min="0" step="0.01" value={productCost} onChange={e=>setProductCost(e.target.value)}/></label></div><label>Estoque inicial<input type="number" min="0" step="0.01" value={productStock} onChange={e=>setProductStock(e.target.value)}/></label><button className="primary full" disabled={busy}>{busy?"Salvando...":"Salvar produto"}</button></form></div>}
