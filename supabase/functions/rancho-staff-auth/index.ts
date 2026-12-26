@@ -81,7 +81,7 @@ Deno.serve(async (req: Request) => {
       if (linkError) throw linkError;
       const token = linkData?.properties?.hashed_token;
       if (!token) throw new Error("Não foi possível iniciar a sessão do colaborador.");
-      const { data: verified, error: verifyError } = await publicAuth.auth.verifyOtp({ email, token, type: "magiclink" });
+      const { data: verified, error: verifyError } = await publicAuth.auth.verifyOtp({ token_hash: token, type: "magiclink" });
       if (verifyError || !verified.session) throw verifyError || new Error("Sessão não criada.");
       return json({
         access_token: verified.session.access_token,
