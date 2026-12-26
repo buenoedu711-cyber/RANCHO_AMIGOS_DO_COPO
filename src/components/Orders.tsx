@@ -136,7 +136,7 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
  }
 
  const kitchenItems=useMemo(()=>items.filter(i=>i.status!=="served"&&i.status!=="cancelled"),[items]);
- const startNew=(tableId:string|null,label:string)=>{
+ const startNew=(tableId:string|null)=>{
   setDraftTable(tableId);setCustomer("");setNotice("");
   if(tableId){const existing=tabs.find(t=>t.table_id===tableId);if(existing){setSelected(existing.id);setDraftTable(null);return;}}
   setSelected("");setNotice("Preencha o nome do cliente, se desejar, e abra a comanda.");
@@ -147,8 +147,8 @@ export default function Orders({businessId,userId,role,onSaleComplete}:{business
   {!kitchenOnly&&<div className="tables-section">
    <div className="team-list-head"><b><Table2 size={17}/> Salão</b><span>{occupiedIds.size} ocupadas · {tables.length-occupiedIds.size} livres</span></div>
    <div className="dining-table-grid">
-    {tables.map(table=>{const tab=tabs.find(t=>t.table_id===table.id);return <button type="button" key={table.id} className={"dining-table-card "+(tab?"occupied":"available")+(selected===tab?.id?" selected":"")} onClick={()=>startNew(table.id,table.name)}><span className="dining-table-icon"><Table2 size={20}/></span><b>{table.name}</b><small>{tab?"Ocupada":"Livre"}</small>{tab&&<em>{money(items.filter(i=>i.tab_id===tab.id&&i.status!=="cancelled").reduce((s,i)=>s+Number(i.quantity)*Number(i.unit_price),0))}</em>}</button>;})}
-    <button type="button" className={"dining-table-card takeaway "+(draftTable===null&&!selected?" selected":"")} onClick={()=>startNew(null,"Balcão")}><span className="dining-table-icon"><ShoppingBagIcon/></span><b>Balcão</b><small>Pedido rápido</small></button>
+    {tables.map(table=>{const tab=tabs.find(t=>t.table_id===table.id);return <button type="button" key={table.id} className={"dining-table-card "+(tab?"occupied":"available")+(selected===tab?.id?" selected":"")} onClick={()=>startNew(table.id)}><span className="dining-table-icon"><Table2 size={20}/></span><b>{table.name}</b><small>{tab?"Ocupada":"Livre"}</small>{tab&&<em>{money(items.filter(i=>i.tab_id===tab.id&&i.status!=="cancelled").reduce((s,i)=>s+Number(i.quantity)*Number(i.unit_price),0))}</em>}</button>;})}
+    <button type="button" className={"dining-table-card takeaway "+(draftTable===null&&!selected?" selected":"")} onClick={()=>startNew(null)}><span className="dining-table-icon"><ShoppingBagIcon/></span><b>Balcão</b><small>Pedido rápido</small></button>
    </div>
    {canManage&&<form className="add-table-form" onSubmit={addTable}><input value={newTable} onChange={e=>setNewTable(e.target.value)} placeholder="Nome da nova mesa (ex.: Varanda 1)" maxLength={40}/><button className="secondary" disabled={busy||!newTable.trim()}><Plus size={15}/> Adicionar mesa</button></form>}
   </div>}
