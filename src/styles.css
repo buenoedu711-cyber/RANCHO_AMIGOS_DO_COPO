@@ -192,3 +192,69 @@ body{background:#f5f6f8;color:#252b36}
 
 /* Compras integradas ao financeiro */
 .finance-pending{margin:18px 0;padding:14px;border:1px solid #f0dfbd;border-radius:13px;background:#fffaf0}.finance-pending .panel-head{margin-bottom:10px}.finance-pending h3{margin:0;color:#805b1d;font-size:14px}.finance-pending p{margin:4px 0 0;color:#8b7a5a;font-size:10px}.finance-pending .table-wrap{background:#fff}.finance-pending .small-action{white-space:nowrap}
+
+/* Mesas, comandas e painel da cozinha */
+.order-main-heading .small-action{display:inline-flex;align-items:center;gap:7px}
+.tables-section{margin:20px 0 18px;padding:18px;background:#fff8f1;border:1px solid #f4e5d8;border-radius:16px}
+.tables-section>.team-list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px}
+.tables-section>.team-list-head b{display:flex;align-items:center;gap:8px}
+.dining-table-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+.dining-table-card{min-height:112px;border:1px solid #e8e8e8;border-radius:14px;background:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:12px;cursor:pointer;color:#272727;position:relative}
+.dining-table-card.available{border-color:#b9e2c8;background:#f5fff8}
+.dining-table-card.occupied{border-color:#f4c4c7;background:#fff7f7}
+.dining-table-card.selected{outline:2px solid #e9434f;outline-offset:1px}
+.dining-table-icon{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;background:#fff0df;color:#e9434f}
+.dining-table-card small{font-size:11px;color:#777}
+.dining-table-card em{font-style:normal;font-size:11px;font-weight:700;color:#333}
+.dining-table-card.takeaway{border-style:dashed;background:#fff}
+.add-table-form{display:flex;gap:8px;margin-top:13px}
+.add-table-form input{flex:1;min-width:0}
+.add-table-form button{white-space:nowrap}
+.order-create{display:flex;align-items:end;gap:12px;flex-wrap:wrap;padding:14px;margin:14px 0;background:#fff;border:1px solid #eee;border-radius:14px}
+.order-create>div{display:flex;flex-direction:column;gap:3px;min-width:120px}
+.order-create>div small{font-size:11px;color:#888}
+.order-create label{flex:1;min-width:170px}
+.order-create button{min-height:42px}
+.order-workspace{display:grid;grid-template-columns:minmax(190px,.75fr) minmax(0,1.5fr);gap:18px;margin-top:16px}
+.order-tabs-column,.order-detail-column{min-width:0}
+.order-tabs{display:flex;flex-direction:column;gap:7px;margin-top:10px;max-height:430px;overflow:auto}
+.order-tab{display:flex;flex-direction:column;gap:5px;text-align:left;padding:12px;border:1px solid #eee;border-radius:12px;background:#fff;color:#252525;cursor:pointer}
+.order-tab.active{border-color:#e9434f;background:#fff8f7}
+.order-tab small{font-size:11px;color:#777}
+.order-detail-column{padding:14px;border:1px solid #eee;border-radius:14px;background:#fff}
+.order-detail-column>.team-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.order-detail-column .team-list-head>div{display:flex;flex-direction:column;gap:3px}
+.order-detail-column .team-list-head small{font-size:11px;color:#888}
+.order-products-heading{margin-top:16px}
+.order-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:8px;margin:10px 0 14px}
+.order-products button{display:flex;align-items:center;gap:8px;justify-content:space-between;text-align:left;padding:11px;border:1px solid #eee;border-radius:10px;background:#fff;cursor:pointer;color:#292929}
+.order-products button span{flex:1}
+.order-products button strong{white-space:nowrap;color:#299b62;font-size:12px}
+.order-products button:disabled{opacity:.5}
+.order-summary{margin-top:12px}
+.order-summary>.team-list-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.order-item{display:flex;align-items:center;gap:9px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #f0f0f0}
+.order-item>span{flex:1;min-width:110px}
+.order-item>b{white-space:nowrap}
+.order-status{font-size:10px;font-weight:700;padding:4px 8px;border-radius:20px;background:#f2f2f2;color:#666}
+.order-status.pending{background:#fff3d9;color:#9a6700}
+.order-status.preparing{background:#eaf2ff;color:#3262a8}
+.order-status.ready{background:#e6f8ed;color:#23834c}
+.order-status.served{background:#f0f0f0;color:#666}
+.order-total,.order-checkout-total,.order-change{display:flex;align-items:center;justify-content:space-between;padding:13px 0}
+.order-total strong,.order-checkout-total b{font-size:19px}
+.order-checkout-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:12px;padding-top:12px;border-top:1px solid #eee}
+.order-checkout-row>span{font-size:12px;color:#777}
+.order-checkout-row button{display:flex;align-items:center;gap:7px}
+.order-checkout-modal .order-checkout-total{border-bottom:1px solid #eee}
+.order-checkout-modal .order-checkout-total.final{border-top:1px solid #eee;border-bottom:0}
+.order-checkout-modal .order-checkout-total.final b{color:#299b62;font-size:24px}
+.order-change{background:#f5fff8;padding:10px;border-radius:10px;color:#299b62}
+.kitchen-ticket-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.kitchen-ticket{border:1px solid #eee;border-radius:14px;padding:14px;background:#fff}
+.kitchen-ticket-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kitchen-ticket-top small{display:flex;align-items:center;gap:4px;color:#888;font-size:11px}
+.kitchen-ticket h4{font-size:17px;margin:15px 0 10px}
+.kitchen-actions{margin-top:13px}
+.kitchen-actions button{display:flex;align-items:center;justify-content:center;gap:6px;width:100%}
+@media(max-width:700px){.order-workspace{grid-template-columns:1fr}.order-tabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));max-height:240px}.order-create{align-items:stretch}.order-create>div{width:100%}.add-table-form{flex-direction:column}.order-checkout-row{align-items:stretch;flex-direction:column}.order-checkout-row button{width:100%;justify-content:center}.dining-table-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
