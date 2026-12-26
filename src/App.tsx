@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
-import { Activity, Archive, ArrowDownLeft, ArrowUpRight, BarChart3, Beer, Boxes, ChevronRight, CircleDollarSign, ClipboardList, CreditCard, LayoutDashboard, LogOut, Menu, Package, Plus, Search, Settings, ShieldCheck, ShoppingCart, Users, Wallet, X, Minus, Trash2, LockKeyhole } from "lucide-react";
+import { Activity, Archive, ArrowDownLeft, ArrowUpRight, BarChart3, Beer, Boxes, ChevronRight, CircleDollarSign, ClipboardList, CreditCard, LayoutDashboard, Package, Plus, Search, Settings, ShieldCheck, ShoppingCart, Users, Wallet, X, Minus, Trash2, LockKeyhole } from "lucide-react";
 import type { Session } from "@supabase/supabase-js";
 import { getCurrentBusiness, isSupabaseConfigured, supabase, type Business } from "./lib/supabase";
 import Team from "./components/Team";
@@ -31,7 +31,7 @@ export default function App(){
  const [authMode,setAuthMode]=useState<"login"|"signup">("login"),[businessName,setBusinessName]=useState("Rancho Amigos do Copo");
  const [showProduct,setShowProduct]=useState(false),[showOpenCash,setShowOpenCash]=useState(false),[showExpense,setShowExpense]=useState(false),[showCloseCash,setShowCloseCash]=useState(false),[showStockModal,setShowStockModal]=useState(false);
  const [productName,setProductName]=useState(""),[productPrice,setProductPrice]=useState(""),[productCost,setProductCost]=useState(""),[productStock,setProductStock]=useState("0");
- const [openingAmount,setOpeningAmount]=useState("0"),[discount,setDiscount]=useState("0"),[paymentMethod,setPaymentMethod]=useState("pix"),[mobileMenu,setMobileMenu]=useState(false);
+ const [openingAmount,setOpeningAmount]=useState("0"),[discount,setDiscount]=useState("0"),[paymentMethod,setPaymentMethod]=useState("pix");
  const [expenseDescription,setExpenseDescription]=useState(""),[expenseCategory,setExpenseCategory]=useState("Operacional"),[expenseAmount,setExpenseAmount]=useState(""),[expensePayment,setExpensePayment]=useState("pix"),[countedCash,setCountedCash]=useState(""),[expectedCash,setExpectedCash]=useState<number|null>(null);
  const [stockProduct,setStockProduct]=useState<Product|null>(null),[stockQuantity,setStockQuantity]=useState(""),[stockType,setStockType]=useState("entry"),[stockNote,setStockNote]=useState("");
 
