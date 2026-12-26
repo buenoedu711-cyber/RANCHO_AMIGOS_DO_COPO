@@ -105,3 +105,21 @@ td{color:#394354;border-bottom-color:#edf0f4}
 .alert{background:#fff3ed;border-color:#f1d6ca;color:#a84e3c}.notice{background:#edf8ef;border-color:#d1ead7;color:#327849}
 .icon-btn{background:#f5f6f8;border-color:#e4e7ed;color:#596476}
 @media(max-width:720px){.sidebar{box-shadow:15px 0 45px #17203320}}
+
+
+/* Equipe e pedidos - componentes claros */
+.invite-form,.order-create{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(170px,.8fr) auto;gap:12px;align-items:end;padding:16px;background:#f8f9fb;border:1px solid #e9edf2;border-radius:12px}
+.invite-form label,.order-create label{display:grid;gap:7px;color:#596476;font-size:11px;font-weight:650}
+.invite-form input,.invite-form select,.order-create input{width:100%;min-width:0;border:1px solid #dfe4ec;border-radius:8px;padding:11px 12px;background:#fff;color:#263142;outline:none}
+.invite-form input:focus,.invite-form select:focus,.order-create input:focus{border-color:#d4a449}
+.team-help{margin:18px 0;padding:15px 17px;background:#fff9ed;border:1px solid #f0e2c4;border-radius:11px;color:#5c6471;font-size:11px;line-height:1.7}
+.team-help b{color:#805b1d}.team-help ol{margin:8px 0 0;padding-left:19px}
+.team-list-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:20px 0 10px;color:#303847;font-size:12px}
+.team-list-head span{color:#8b641f;background:#fff3d8;border-radius:20px;padding:4px 9px;font-size:10px}
+.team-row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 3px;border-top:1px solid #edf0f4}
+.team-row b,.team-row small{display:block}.team-row b{font-size:12px;color:#303847;overflow-wrap:anywhere}.team-row small{font-size:10px;color:#7c8796;margin-top:4px}
+.order-workspace{display:grid;grid-template-columns:minmax(220px,.8fr) minmax(0,1.2fr);gap:18px;margin-top:20px}
+.order-tabs{display:grid;gap:7px}.order-tab{display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;border:1px solid #e5e9ef;background:#fff;border-radius:9px;padding:12px;color:#303847}.order-tab.active{border-color:#d5a64b;background:#fff9ec}.order-tab b{font-size:11px}.order-tab small{font-size:9px;color:#7e8998}
+.order-products{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:8px}.order-products button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;text-align:left;background:#fff;border:1px solid #e4e8ef;border-radius:10px;padding:12px;color:#303847}.order-products button:disabled{opacity:.45}.order-products span{font-size:11px;font-weight:650}.order-products strong{font-size:12px;color:#9b6b1e}
+.order-summary{margin-top:20px;border-top:1px solid #e8ebf1;padding-top:8px}.order-item{display:grid;grid-template-columns:1fr auto;gap:5px;padding:10px 2px;border-bottom:1px solid #edf0f4;color:#465163;font-size:11px}.order-item small{grid-column:1/-1;color:#8a94a2;font-size:9px}.order-total{display:flex;justify-content:space-between;padding:14px 2px;color:#303847;font-size:12px}.order-total strong{color:#9b6b1e;font-size:17px}
+@media(max-width:760px){.invite-form,.order-create{grid-template-columns:1fr}.order-workspace{grid-template-columns:1fr}.order-products{grid-template-columns:repeat(2,minmax(0,1fr))}.team-row{align-items:flex-start}}
