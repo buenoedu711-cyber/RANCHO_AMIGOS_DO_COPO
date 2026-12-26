@@ -171,3 +171,6 @@ body{background:#f5f6f8;color:#252b36}
 .notice{background:#eaf7ef;border-color:#cdebd7;color:#267447}
 @media(max-width:1050px){.quick-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:720px){.main{margin:0;padding:0 14px 28px}.topbar{min-height:76px}.topbar h2{font-size:17px}.quick-actions{margin:0 0 15px}.quick-actions-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.quick-action-card{padding:12px 10px;gap:8px;min-height:75px}.quick-action-icon{width:34px;height:34px;flex-basis:34px}.quick-action-copy b{font-size:10px}.quick-action-copy small{font-size:8px}.quick-action-arrow{width:14px}.overview-welcome{padding-top:18px}}
+
+/* Visible sign out action */
+.signout-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:9px 12px;border:1px solid #f0c9c9;border-radius:9px;background:#fff5f5;color:#b8323b;font-size:11px;font-weight:750;white-space:nowrap}.signout-btn:hover{background:#ffe8e8}@media(max-width:420px){.top-actions{gap:7px}.signout-btn{padding:8px 9px}.signout-btn span{display:none}}
