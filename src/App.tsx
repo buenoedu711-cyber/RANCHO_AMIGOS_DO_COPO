@@ -54,7 +54,7 @@ export default function App(){
       supabase!.from("cash_sessions").select("id,opening_amount,status,opened_at").eq("business_id",b.id).eq("status","open").order("opened_at",{ascending:false}).limit(1).maybeSingle()
      ]);
      if(p.error)throw p.error;if(s.error)throw s.error;if(c.error)throw c.error;
-     if(active){setProducts((p.data||[]) as Product[]);setSales((s.data||[]) as Sale[]);setCash(c.data as CashSession|null);}
+     if(active){setProducts((p.data||[]) as Product[]);setSales((s.data||[]) as Sale[]);setCash(c.data as CashSession|null);setView(b.role==="waiter"||b.role==="kitchen"?"orders":"dashboard");}
     }
    }catch(e){if(active)setError(e instanceof Error?e.message:"Não foi possível carregar os dados.");}
    finally{if(active)setLoading(false);}
@@ -208,7 +208,7 @@ export default function App(){
  return <div className="app-shell">
   <aside className={mobileMenu?"sidebar open":"sidebar"}><div className="brand"><img className="brand-logo small" src="/rancho-logo.svg" alt="Rancho Amigos do Copo" /><div><strong>RANCHO</strong><span>AMIGOS DO COPO</span></div><button className="icon-btn mobile-close" onClick={()=>setMobileMenu(false)}><X/></button></div>
    <div className="business-chip"><span className="live-dot"/><div><b>{business.name}</b><small>Unidade principal</small></div></div><p className="nav-caption">MENU PRINCIPAL</p>
-   <nav>{nav.map(item=><button key={item.id} className={view===item.id?"nav-item active":"nav-item"} onClick={()=>{setView(item.id);setMobileMenu(false);}}><item.icon size={18}/><span>{item.label}</span>{view===item.id&&<ChevronRight size={15}/>}</button>)}</nav>
+   <nav>{nav.filter(item=>business.role==="owner"||business.role==="manager"||(business.role==="waiter"&&item.id==="orders")||(business.role==="kitchen"&&item.id==="orders")||(business.role==="cashier"&&["dashboard","pdv","orders","sales"].includes(item.id))).map(item=><button key={item.id} className={view===item.id?"nav-item active":"nav-item"} onClick={()=>{setView(item.id);setMobileMenu(false);}}><item.icon size={18}/><span>{item.label}</span>{view===item.id&&<ChevronRight size={15}/>}</button>)}</nav>
    <div className="sidebar-bottom"><div className="secure"><ShieldCheck size={17}/><span>Conexão protegida</span></div><button className="nav-item" onClick={logout}><LogOut size={18}/><span>Sair da conta</span></button></div>
   </aside>
   {mobileMenu&&<button className="scrim" onClick={()=>setMobileMenu(false)} aria-label="Fechar menu"/>}
